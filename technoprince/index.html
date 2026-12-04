@@ -195,6 +195,12 @@
   .win-sum{padding:14px 16px;margin-bottom:14px;border-radius:16px;border:1px solid rgba(0,229,160,.35);background:linear-gradient(135deg,rgba(0,229,160,.12),rgba(229,193,88,.06));}
   .win-sum .big{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:800;color:var(--em);letter-spacing:-.03em;text-shadow:0 0 18px rgba(0,229,160,.4)}
 
+
+  .j-wrap{margin-top:22px}
+  .j-card{border-color:rgba(255,255,255,.08)!important;background:linear-gradient(160deg,rgba(22,24,30,.52),rgba(8,9,12,.58));box-shadow:none}
+  .j-card .v{color:#C9CCD4}
+  .chip-miss{color:#C4BFAF;background:rgba(255,255,255,.04);border:1px solid rgba(196,191,175,.22)}
+
 </style>
 </head>
 <body>
@@ -458,21 +464,38 @@ const TERMINAL_DATA = {
   //  riskPercent — какой % депозита идёт в маржу сделки
   //  proof — журнал сделки: stage "placed" / "filled" / "closed", time, caption, src (скриншот, необязательно)
   signals: [
-    { // 🔻 Шорт от верхней зоны ликвидаций
+    { // 🔻 Шорт: лимитка не исполнилась
       id: "M-002", pair: "BTC/USDT", side: "SHORT", orderType: "LIMIT", leverage: "5x (Изолир.)",
-      status: "Ожидает лимитку", isLocked: false,
+      status: "Ушла без нас", isLocked: false, sortKey: 2026120502,
       entry: 60750, stopLoss: 62380, tpMode: "1TP", tps: [58850],
       riskPercent: 10,
-      note: "Отложенный лимитный шорт от верхней полочки ликвидаций ($60,630–$61,160). При исполнении этого ордера встречный лонг на $58,680 отменяем.",
-      proof: [{ stage: "placed", time: "28 ноя · 01:59", caption: "BingX: шорт лимит 60,750, 5x (Изолир.), ТП 58,850 / СЛ 62,380 · сумма 194.40 USDT", src: "img/btc-orders-bingx-2811.jpg" }]
+      note: "Лимитка не исполнилась: цена не вернулась к 60,750 и ушла вниз до 50,030. Баланс не затронут.",
+      proof: [
+        { stage: "placed", label: "Ордер выставлен", time: "28 ноя · 01:59", caption: "BingX: шорт лимит 60,750, 5x (Изолир.), ТП 58,850 / СЛ 62,380 · сумма 194.40 USDT", src: "img/btc-orders-bingx-2811.jpg" },
+        { stage: "missed", label: "Ушла без нас", time: "5 дек", caption: "Bybit BTCUSDT 4H: хай 62,180 был 27 ноя ~23:00, до выставления лимиток (28 ноя 01:57). Цена не вернулась к 60,750 и ушла вниз до 50,030.", src: "img/btc-4h-bybit-0512.jpg" }
+      ]
     },
-    { // 🔺 Лонг от нижнего пула ликвидаций
+    { // 🔺 Лонг снят до исполнения
       id: "M-003", pair: "BTC/USDT", side: "LONG", orderType: "LIMIT", leverage: "5x (Изолир.)",
-      status: "Ожидает лимитку", isLocked: false,
+      status: "Отменён", isLocked: false, sortKey: 2026120501,
       entry: 58680, stopLoss: 57420, tpMode: "1TP", tps: [60550],
       riskPercent: 10,
-      note: "Отложенный лимитный лонг в районе крупного пула лонговых ликвидаций (~$58,688) с 1 тейком на $60,550. При исполнении этого ордера встречный шорт на $60,750 отменяем.",
-      proof: [{ stage: "placed", time: "28 ноя · 01:57", caption: "BingX: лонг лимит 58,680, 5x (Изолир.), ТП 60,550 / СЛ 57,420 · сумма 193.64 USDT", src: "img/btc-orders-bingx-2811.jpg" }]
+      note: "Сняли лонг до исполнения: рынок в нисходящем импульсе, ловить лонг против тренда опасно. Стоп не сработал, баланс не затронут.",
+      proof: [
+        { stage: "placed", label: "Ордер выставлен", time: "28 ноя · 01:57", caption: "BingX: лонг лимит 58,680, 5x (Изолир.), ТП 60,550 / СЛ 57,420 · сумма 193.64 USDT", src: "img/btc-orders-bingx-2811.jpg" },
+        { stage: "cancelled", label: "Отменён", time: "5 дек", caption: "Bybit BTCUSDT 4H: после выставления ордеров рынок ушёл в нисходящий импульс. Лонг 58,680 сняли до исполнения. Низ графика 50,030.", src: "img/btc-4h-bybit-0512.jpg" }
+      ]
+    },
+    { // AVAX M-001: лимитка 7.155 так и не исполнилась
+      id: "M-001", pair: "AVAX/USDT", side: "SHORT", orderType: "LIMIT", leverage: "5x",
+      status: "Ушла без нас", isLocked: false, sortKey: 20261124,
+      entry: 7.155, stopLoss: 7.365, tpMode: "1TP", tps: [6.590],
+      riskPercent: 19,
+      note: "Лимитка 7.155 не исполнилась: ордер был не открыт, сделка ушла без нас. Баланс не затронут, на счёте осталось $300.",
+      proof: [
+        { stage: "placed", label: "Ордер выставлен", time: "23 ноя · 23:12", caption: "Ордер выставлен на BingX: шорт лимит 7.155, 5x, ТП 6.590 / СЛ 7.365" },
+        { stage: "placed", label: "Ордер в стакане", time: "24 ноя · 00:51", caption: "BingX 1H: лимитный шорт 7.155 стоит в стакане · СЛ 7.365 / ТП 6.590 · цена 6.886", src: "img/avax-001-bingx-1h.jpg" }
+      ]
     },
 
     { // 🏆 Личная сделка Принца на BingX — НЕ сигнал терминала и НЕ марафон $300
@@ -871,24 +894,64 @@ function cardHTML(s) {
 }
 function plural(n, a, b, c) { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; }
 function emptyHTML(f) {
-  const t = f === 'wins'
-    ? ['Первая победа марафона формируется…', 'Сюда попадают только реально закрытые сделки. Каждая победа появится здесь после фиксации.']
-    : f === 'active' ? ['Сейчас нет активных сетапов', 'Терпение — тоже позиция. Новый сетап появится здесь, как только рынок даст точку входа.']
-    : ['Сетапы готовятся', 'Первый сигнал появится здесь, как только рынок даст точку входа.'];
+  if (f === 'wins') {
+    return `<div class="glass corners p-7 text-center"><i class="c1"></i><i class="c2"></i>
+      <div class="empty-ring mx-auto"><span>🏆</span></div>
+      <div class="mt-4 text-[16px] font-extrabold tracking-tight" style="color:#F2D47E">Первая победа марафона формируется…</div>
+      <p class="mt-2 text-[12.5px] leading-relaxed text-[#8A8F9C] max-w-[300px] mx-auto">Сюда попадают только реально закрытые сделки. Каждая победа появится здесь после фиксации.</p>
+      <div class="mt-4 mono text-[10px] tracking-[.2em] text-[#5c616d]">МАРАФОН ${usd(D.marathon.start)} ➔ ${usd(D.marathon.target)}</div>
+    </div>`;
+  }
   return `<div class="glass corners p-7 text-center"><i class="c1"></i><i class="c2"></i>
-    <div class="empty-ring mx-auto"><span>${f === 'wins' ? '🏆' : '⏳'}</span></div>
-    <div class="mt-4 text-[16px] font-extrabold tracking-tight" style="color:#F2D47E">${t[0]}</div>
-    <p class="mt-2 text-[12.5px] leading-relaxed text-[#8A8F9C] max-w-[300px] mx-auto">${t[1]}</p>
+    <div class="empty-ring mx-auto"><span>⏳</span></div>
+    <div class="mt-4 text-[18px] font-extrabold tracking-tight" style="color:#F2D47E">Ждём новый сетап</div>
+    <p class="mt-2 text-[12.5px] leading-relaxed text-[#8A8F9C] max-w-[300px] mx-auto">Сейчас нет активных лимиток. Как только рынок даст точку входа — сетап появится здесь.</p>
+    <a class="btn-gold mt-5" style="min-height:50px;font-size:14px" href="${esc(D.links.channelTg)}" target="_blank" rel="noopener noreferrer">Открыть канал →</a>
     <div class="mt-4 mono text-[10px] tracking-[.2em] text-[#5c616d]">МАРАФОН ${usd(D.marathon.start)} ➔ ${usd(D.marathon.target)}</div>
   </div>`;
 }
+const isArchived = s => !isPersonal(s) && /ушла|отмен/i.test(s.status);
+function journalCardHTML(s) {
+  return `<article class="glass corners p-3.5 j-card overflow-hidden" data-id="${esc(s.id)}"><i class="c1"></i><i class="c2"></i>
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="mono text-[10px] text-[#5c616d] tracking-widest">#${esc(s.id)}</div>
+        <div class="text-[18px] font-extrabold tracking-tight leading-tight mt-0.5">${esc(s.pair)}</div>
+      </div>
+      <span class="chip chip-miss mt-0.5 whitespace-nowrap">${esc(s.status)}</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5 mt-2">
+      <span class="chip ${s.side === 'SHORT' ? 'chip-short' : 'chip-long'}">${s.side === 'SHORT' ? '▼' : '▲'} ${esc(s.side)}</span>
+      <span class="chip chip-n">${esc(s.orderType || '')}</span>
+      <span class="chip chip-n">${esc(s.leverage)}</span>
+      ${s.tpMode ? `<span class="chip chip-n">${esc(s.tpMode)}</span>` : ''}
+    </div>
+    <div class="grid grid-cols-3 gap-1.5 mt-3">
+      <div class="lv" style="display:block;padding:8px"><div class="label">Вход</div><div class="v mt-1" style="font-size:13px">${fmtPrice(s.entry)}</div></div>
+      <div class="lv" style="display:block;padding:8px"><div class="label" style="color:#c46072">СЛ</div><div class="v mt-1" style="font-size:13px;color:#FF6A82">${fmtPrice(s.stopLoss)}</div></div>
+      <div class="lv" style="display:block;padding:8px"><div class="label" style="color:#4fbf98">ТП</div><div class="v mt-1" style="font-size:13px;color:var(--em)">${fmtPrice((s.tps && s.tps[0]) || s.close)}</div></div>
+    </div>
+    ${s.note ? `<p class="text-[12px] leading-relaxed text-[#8A8F9C] mt-2.5">${esc(s.note)}</p>` : ''}
+    ${proofHTML(s)}
+  </article>`;
+}
+function journalHTML(list) {
+  if (!list.length) return '';
+  return `<div class="j-wrap">
+    <div class="mono text-[10px] tracking-[.14em] text-[#8A8F9C] px-1">Журнал сетапов: пропущенные и отменённые</div>
+    <p class="text-[11.5px] leading-relaxed text-[#6E7380] px-1 mt-1 mb-3">Честный след ордеров, которые не исполнились или были сняты. Баланс марафона не затронут.</p>
+    <div class="space-y-3">${list.map(journalCardHTML).join('')}</div>
+  </div>`;
+}
+
 function renderSignals() {
-  const terminals = D.signals.filter(s => !isPersonal(s));
+  const terminals = D.signals.filter(s => !isPersonal(s) && !isArchived(s));
+  const archived = D.signals.filter(isArchived).sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0));
   const wins = D.signals.filter(isClosed).sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0));
   const list = filter === 'wins' ? wins : filter === 'active' ? terminals.filter(s => !isClosed(s)) : terminals;
   const el = $('#signalsList');
   const body = list.length ? list.map(cardHTML).join('') : emptyHTML(filter);
-  el.innerHTML = (filter === 'wins' && wins.length ? winsSummaryHTML(wins) : '') + body;
+  el.innerHTML = (filter === 'wins' && wins.length ? winsSummaryHTML(wins) : '') + body + journalHTML(archived);
   el.classList.remove('stagger'); void el.offsetWidth; el.classList.add('stagger');
   if (filter === 'wins') $('#sigCount').textContent = `${wins.length} ${plural(wins.length, 'победа', 'победы', 'побед')}`;
   else { const n = terminals.length; $('#sigCount').textContent = `${n} ${plural(n, 'сетап', 'сетапа', 'сетапов')}`; }
