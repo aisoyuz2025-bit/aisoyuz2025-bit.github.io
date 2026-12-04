@@ -185,6 +185,16 @@
   .lbx-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
   .lbx-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18);transition:all .4s var(--spring)}
   .lbx-dots i.on{width:18px;border-radius:4px;background:var(--gold)}
+
+  .win-tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.04em;color:#E9D9A6;background:rgba(229,193,88,.1);border:1px solid rgba(229,193,88,.35)}
+  .win-pnl{margin-top:14px;padding:16px 12px 14px;border-radius:16px;border:1px solid rgba(0,229,160,.32);background:linear-gradient(165deg,rgba(0,229,160,.14),rgba(0,229,160,.03) 55%,rgba(5,6,8,.2));text-align:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 28px -10px rgba(0,229,160,.45)}
+  .win-pnl .amt{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:800;letter-spacing:-.04em;color:var(--em);text-shadow:0 0 28px rgba(0,229,160,.55);line-height:1;white-space:nowrap}
+  .win-pnl .unit{font-size:11px;font-weight:700;letter-spacing:.16em;color:#4fbf98;margin-left:5px;vertical-align:4px}
+  .win-pnl .meta{margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#C9CCD4}
+  .win-pnl .meta b{color:var(--em)}
+  .win-sum{padding:14px 16px;margin-bottom:14px;border-radius:16px;border:1px solid rgba(0,229,160,.35);background:linear-gradient(135deg,rgba(0,229,160,.12),rgba(229,193,88,.06));}
+  .win-sum .big{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:800;color:var(--em);letter-spacing:-.03em;text-shadow:0 0 18px rgba(0,229,160,.4)}
+
 </style>
 </head>
 <body>
@@ -463,6 +473,32 @@ const TERMINAL_DATA = {
       riskPercent: 10,
       note: "Отложенный лимитный лонг в районе крупного пула лонговых ликвидаций (~$58,688) с 1 тейком на $60,550. При исполнении этого ордера встречный шорт на $60,750 отменяем.",
       proof: [{ stage: "placed", time: "28 ноя · 01:57", caption: "BingX: лонг лимит 58,680, 5x (Изолир.), ТП 60,550 / СЛ 57,420 · сумма 193.64 USDT", src: "img/btc-orders-bingx-2811.jpg" }]
+    },
+
+    { // 🏆 Личная сделка Принца на BingX — НЕ сигнал терминала и НЕ марафон $300
+      id: "W-XRP-1204", kind: "personal", pair: "XRP/USDT", side: "SHORT", leverage: "10x",
+      status: "Закрыт в плюс +16.5%", isLocked: false,
+      entry: 0.8607, close: 0.8465, pnl: 1608.97, movePercent: -1.65, roiPercent: 16.5,
+      closedAt: "4 дек · 11:30", hold: "3ч 58м", sortKey: 202612041130,
+      sourceLabel: "Личная сделка Принца · BingX",
+      note: "Закрытый шорт XRP с личного счёта Принца на BingX. Это не сигнал терминала и не сделка марафона $300: ордер не публиковался заранее.",
+      proof: [
+        { stage: "filled", label: "Активна", time: "4 дек · 09:05", caption: "BingX: шорт XRP 10x активен · вход 0.8607, цена 0.8556 · +5.92% / +574.69 USDT · удержание 1ч 32м 56с", src: "img/xrp-active-0905.jpg" },
+        { stage: "filled", label: "Активна", time: "4 дек · 11:01", caption: "BingX: шорт XRP 10x активен · вход 0.8607, цена 0.8497 · +1,239.54 USDT · удержание 3ч 28м 59с", src: "img/xrp-active-1101.jpg" },
+        { stage: "closed", label: "Закрыта", time: "4 дек · 11:30", caption: "BingX: шорт XRP 10x закрыт · вход 0.8607, выход 0.8465 · +1,608.97 USDT", src: "img/xrp-closed.jpg" }
+      ]
+    },
+    { // 🏆 Личная сделка Принца на BingX — НЕ сигнал терминала и НЕ марафон $300
+      id: "W-SOL-1204", kind: "personal", pair: "SOL/USDT", side: "SHORT", leverage: "20x",
+      status: "Закрыт в плюс +85.3%", isLocked: false,
+      entry: 67.236, close: 64.369, pnl: 3786.06, movePercent: -4.26, roiPercent: 85.3,
+      closedAt: "4 дек · 23:54", hold: "11ч 3м", sortKey: 202612042354,
+      sourceLabel: "Личная сделка Принца · BingX",
+      note: "Закрытый шорт SOL с личного счёта Принца на BingX. Это не сигнал терминала и не сделка марафона $300: ордер не публиковался заранее.",
+      proof: [
+        { stage: "filled", label: "Активна", time: "4 дек · 16:57", caption: "BingX: шорт SOL 20x активен · вход 67.236, цена 66.481 · +996.82 USDT · удержание 4ч 6м 13с", src: "img/sol-active.jpg" },
+        { stage: "closed", label: "Закрыта", time: "4 дек · 23:54", caption: "BingX: шорт SOL 20x закрыт · вход 67.236, выход 64.369 · +3,786.06 USDT", src: "img/sol-closed.jpg" }
+      ]
     }
   ],
 
@@ -551,15 +587,18 @@ const proofImgs = s => (s.proof || []).filter(x => x.src);
 function proofHTML(s) {
   const p = s.proof || []; if (!p.length) return '';
   const closed = isClosed(s), filled = closed || isActive(s), imgs = proofImgs(s);
-  const at = k => p.find(x => x.stage === k) || null;
-  const st = [['Ордер выставлен', true, at('placed')], ['Лимитка исполнена', filled, at('filled')], ['Сделка закрыта', closed, at('closed')]];
-  const nowI = st.findIndex(x => !x[1]);
   const last = [...p].reverse().find(x => x.time);
+  const custom = p.some(x => x.label);
+  const st = custom
+    ? p.map(ev => [ev.label || ev.stage, true, ev])
+    : [['Ордер выставлен', true, p.find(x => x.stage === 'placed')], ['Лимитка исполнена', filled, p.find(x => x.stage === 'filled')], ['Сделка закрыта', closed, p.find(x => x.stage === 'closed')]];
+  const nowI = st.findIndex(x => !x[1]);
+  const startI = custom ? 0 : Math.max(0, imgs.length - 1);
   return `<div class="proof"><div class="flex items-center justify-between gap-2">
-      ${imgs.length ? `<button class="chip chip-gold" style="height:28px" data-lbx="${esc(s.id)}" data-kind="proof" data-i="${imgs.length - 1}">Доказательство сделки ✓${imgs.length > 1 ? ` · ${imgs.length}` : ''}</button>` : `<span class="chip chip-gold" style="height:28px">Журнал сделки</span>`}
+      ${imgs.length ? `<button class="chip chip-gold" style="height:28px" data-lbx="${esc(s.id)}" data-kind="proof" data-i="${startI}">Доказательство сделки ✓${imgs.length > 1 ? ` · ${imgs.length}` : ''}</button>` : `<span class="chip chip-gold" style="height:28px">Журнал сделки</span>`}
       <span class="mono text-[10px] text-[#8A8F9C]">${esc(last ? last.time : '')}</span></div>
-    <div class="tl">${st.map((x, i) => { const ev = x[2], im = p.find(y => y.stage === ['placed', 'filled', 'closed'][i] && y.src), k = im ? imgs.indexOf(im) : -1;
-      return `<div class="st ${x[1] ? 'done' : i === nowI ? 'now' : ''}" ${k >= 0 ? `data-lbx="${esc(s.id)}" data-kind="proof" data-i="${k}" style="cursor:pointer"` : ''}><span class="dt">${x[1] ? '✓' : i + 1}</span><span class="lb">${x[0]}${k >= 0 ? ' 📷' : ''}</span>${x[1] && ev && ev.time ? `<span class="mono text-[9.5px] text-[#8A8F9C]">${esc(ev.time)}</span>` : ''}</div>`; }).join('')}</div>
+    <div class="tl">${st.map((x, i) => { const ev = x[2], k = ev && ev.src ? imgs.indexOf(ev) : -1;
+      return `<div class="st ${x[1] ? 'done' : i === nowI ? 'now' : ''}" ${k >= 0 ? `data-lbx="${esc(s.id)}" data-kind="proof" data-i="${k}" style="cursor:pointer"` : ''}><span class="dt">${x[1] ? '✓' : i + 1}</span><span class="lb">${esc(x[0])}${k >= 0 ? ' 📷' : ''}</span>${x[1] && ev && ev.time ? `<span class="mono text-[9.5px] text-[#8A8F9C]">${esc(ev.time)}</span>` : ''}</div>`; }).join('')}</div>
   </div>`;
 }
 function distInner(s) {
@@ -745,7 +784,57 @@ function calcHTML(s, locked) {
     <div class="grid grid-cols-2 gap-2 mt-2.5" data-calcout="${esc(s.id)}">${calcOut(s, dep, locked)}</div>
   </div>`;
 }
+const isPersonal = s => s.kind === 'personal';
+const usd2 = n => (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function winCardHTML(s) {
+  const pnl = Number(s.pnl) || 0, up = pnl >= 0;
+  const move = s.movePercent, roi = s.roiPercent;
+  const moveStr = (move >= 0 ? '+' : '') + Number(move).toFixed(2) + '%';
+  const roiStr = (roi >= 0 ? '+' : '') + Number(roi).toFixed(1) + '%';
+  const amt = (pnl >= 0 ? '+' : '−') + Math.abs(pnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `<article class="glass corners p-4 overflow-hidden" data-id="${esc(s.id)}" data-kind="personal"><i class="c1"></i><i class="c2"></i>
+    <div class="win-stamp">PROFIT</div>
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="win-tag">${esc(s.sourceLabel || 'Личная сделка Принца · BingX')}</div>
+        <div class="text-[22px] font-extrabold tracking-tight leading-tight mt-1.5">${esc(s.pair)}</div>
+      </div>
+      <span class="chip chip-long mt-1" style="margin-right:30px">✓ Закрыто</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5 mt-2.5">
+      <span class="chip ${s.side === 'SHORT' ? 'chip-short' : 'chip-long'}">${s.side === 'SHORT' ? '▼' : '▲'} ${esc(s.side)}</span>
+      <span class="chip chip-gold">${esc(s.leverage)}</span>
+    </div>
+    <div class="win-pnl">
+      <div class="amt">${amt}<span class="unit">USDT</span></div>
+      <div class="meta">ROI на маржу <b>${roiStr}</b> · ход цены ${moveStr}</div>
+    </div>
+    <div class="grid grid-cols-2 gap-2 mt-3">
+      <div class="lv" style="display:block"><div class="label">Точка входа</div><div class="v mt-1">${fmtPrice(s.entry)}</div></div>
+      <div class="lv" style="display:block;border-color:rgba(0,229,160,.25)"><div class="label" style="color:#4fbf98">Цена закрытия</div><div class="v mt-1" style="color:var(--em)">${fmtPrice(s.close)}</div></div>
+    </div>
+    <div class="flex justify-between items-center mt-2.5 px-0.5 mono text-[11px] text-[#8A8F9C]">
+      <span>${esc(s.closedAt || '')}</span>
+      <span>${s.hold ? 'удержание ' + esc(s.hold) : ''}</span>
+    </div>
+    ${s.note ? `<p class="text-[12.5px] leading-relaxed text-[#8A8F9C] mt-3 pl-3" style="border-left:2px solid rgba(229,193,88,.4)">${esc(s.note)}</p>` : ''}
+    ${proofHTML(s)}
+  </article>`;
+}
+function winsSummaryHTML(list) {
+  const n = list.length, w = list.filter(s => (s.pnl || 0) > 0).length, pnl = list.reduce((a, s) => a + (Number(s.pnl) || 0), 0);
+  const amt = (pnl >= 0 ? '+' : '−') + Math.abs(pnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `<div class="win-sum glass corners"><i class="c1"></i><i class="c2"></i>
+    <div class="mono text-[10px] tracking-[.16em] text-[#8A8F9C]">ИСТОРИЯ ПОБЕД</div>
+    <div class="mt-1 flex items-baseline justify-between gap-3 flex-wrap">
+      <div class="text-[13.5px] font-bold text-[#E4E5E8]">${n} ${plural(n, 'сделка', 'сделки', 'сделок')} · ${w} ${plural(w, 'победа', 'победы', 'побед')}</div>
+      <div class="big">${amt} USDT</div>
+    </div>
+    <div class="mt-1.5 mono text-[10px] text-[#8A8F9C] leading-relaxed">Личные сделки Принца · BingX · вне марафона $300</div>
+  </div>`;
+}
 function cardHTML(s) {
+  if (isPersonal(s) && isClosed(s)) return winCardHTML(s);
   const locked = s.isLocked && !isPro, closed = isClosed(s), work = isActive(s);
   const stC = closed ? 'chip-long' : work ? 'chip-gold' : 'chip-n';
   const stDot = closed ? '✓' : `<span class="dot pulse" style="background:${work ? 'var(--gold)' : '#9aa0ac'}"></span>`;
@@ -794,11 +883,15 @@ function emptyHTML(f) {
   </div>`;
 }
 function renderSignals() {
-  const list = D.signals.filter(s => filter === 'all' || (filter === 'active' ? !isClosed(s) : isClosed(s)));
+  const terminals = D.signals.filter(s => !isPersonal(s));
+  const wins = D.signals.filter(isClosed).sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0));
+  const list = filter === 'wins' ? wins : filter === 'active' ? terminals.filter(s => !isClosed(s)) : terminals;
   const el = $('#signalsList');
-  el.innerHTML = list.length ? list.map(cardHTML).join('') : emptyHTML(filter);
+  const body = list.length ? list.map(cardHTML).join('') : emptyHTML(filter);
+  el.innerHTML = (filter === 'wins' && wins.length ? winsSummaryHTML(wins) : '') + body;
   el.classList.remove('stagger'); void el.offsetWidth; el.classList.add('stagger');
-  const n = D.signals.length; $('#sigCount').textContent = `${n} ${plural(n, 'сетап', 'сетапа', 'сетапов')}`;
+  if (filter === 'wins') $('#sigCount').textContent = `${wins.length} ${plural(wins.length, 'победа', 'победы', 'побед')}`;
+  else { const n = terminals.length; $('#sigCount').textContent = `${n} ${plural(n, 'сетап', 'сетапа', 'сетапов')}`; }
 }
 $('#signalsList').addEventListener('input', e => {
   const id = e.target.dataset.dep; if (!id) return;
