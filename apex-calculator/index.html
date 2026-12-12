@@ -36,7 +36,7 @@
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid #10B981;box-shadow:0 0 14px rgba(16,185,129,.7);cursor:pointer}
   input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:4px solid #10B981;box-shadow:0 0 14px rgba(16,185,129,.7);cursor:pointer}
   .edges{display:flex;justify-content:space-between;font-size:13px;color:#8B98A5}
-  .result{text-align:center;padding:20px 16px;border-color:rgba(16,185,129,.3);background:linear-gradient(180deg,rgba(16,185,129,.09),rgba(255,255,255,.03))}
+  .result{text-align:center;padding:22px 16px 24px;border-color:rgba(16,185,129,.3);background:linear-gradient(180deg,rgba(16,185,129,.09),rgba(255,255,255,.03))}
   .result .label{justify-content:center}
   .big{font-size:58px;font-weight:900;line-height:1.05;letter-spacing:-.02em;
     background:linear-gradient(90deg,#F5D27A,#34D399 60%,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -44,13 +44,6 @@
   .profit{margin-top:6px;font-size:18px;font-weight:700;color:#10B981}
   .profit.neg{color:#C9D1D9}
   .sub{font-size:12px;color:#8B98A5;margin-top:4px}
-  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-  .trio div{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 4px}
-  .trio small{display:block;font-size:11.5px;color:#9AA7B4;margin-bottom:4px}
-  .trio strong{font-size:18px;font-weight:800}
-  .trio .bad strong{color:#F87171}.trio .mid strong{color:#E6EDF3}.trio .good strong{color:#34D399}
-  .bust{margin-top:14px;font-size:15px;font-weight:600;color:#FCA5A5}
-  .bust b{color:#F87171}
   .basis{font-size:13px;line-height:1.5;color:#B4C0CC;margin:4px 4px 16px;text-align:center}
   .cta{display:flex;flex-direction:column;gap:10px}
   .cta a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border-radius:16px;font-size:17px;font-weight:800;text-decoration:none;color:#fff;transition:transform .12s}
@@ -147,12 +140,6 @@
     <div class="big" id="median">$0</div>
     <div class="profit" id="profit">Чистая прибыль: +$0</div>
     <div class="sub">средний (медианный) итог из 5000 симуляций</div>
-    <div class="trio">
-      <div class="bad"><small>Плохая серия</small><strong id="p10">$0</strong></div>
-      <div class="mid"><small>В среднем</small><strong id="p50">$0</strong></div>
-      <div class="good"><small>Хорошая серия</small><strong id="p90">$0</strong></div>
-    </div>
-    <div class="bust">Шанс потерять депозит: <b id="bust">0%</b></div>
   </section>
   </div>
 
@@ -499,11 +486,6 @@ if (typeof document !== 'undefined') (function(){
         $('profit').textContent = 'Чистая прибыль: ' + (n >= 0 ? '+' : '−') + fmt(Math.abs(n));
       });
       $('profit').classList.toggle('neg', prof < 0);
-      animate($('p10'), 'p10', r.p10, function(v){ $('p10').textContent = fmt(v); });
-      animate($('p50'), 'p50', r.median, function(v){ $('p50').textContent = fmt(v); });
-      animate($('p90'), 'p90', r.p90, function(v){ $('p90').textContent = fmt(v); });
-      var bp = r.bust * 100;
-      $('bust').textContent = (bp > 0 && bp < 1 ? '<1' : Math.round(bp)) + '%';
       markQuick(start);
       save();
     });
