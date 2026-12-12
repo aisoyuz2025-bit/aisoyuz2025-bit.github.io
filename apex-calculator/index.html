@@ -69,7 +69,7 @@
   .stats-grid div{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 8px}
   .stats-grid small{display:block;font-size:11.5px;color:#9AA7B4;margin-bottom:4px}
   .stats-grid strong{font-size:16px;font-weight:800}
-  .sample-note{font-size:13px;color:#F5D27A;margin-top:12px;text-align:center;line-height:1.4}
+  .sample-note{font-size:13px;color:#8FE3C4;margin-top:12px;text-align:center;line-height:1.4}
   .pairs{margin-top:12px}
   .pairs small{display:block;font-size:11.5px;color:#9AA7B4;margin-bottom:6px;text-align:center}
   .pair-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -104,7 +104,7 @@
       <small>Торговые пары за период</small>
       <div class="pair-chips" id="pairChips"></div>
     </div>
-    <p class="sample-note hidden" id="sampleNote">Мало сделок — результат может сильно отличаться</p>
+    <p class="sample-note hidden" id="sampleNote">Фокус на качестве, а не на количестве сделок. Полную картину смотри во вкладке «Месяц»</p>
     <p class="empty-msg hidden" id="emptyMsg">Статистика за этот период появится скоро</p>
   </section>
 
@@ -205,7 +205,7 @@ var SEED = 20251121;  // фиксированное зерно: цифры не 
 var PERIOD_WINDOW = { day: 1, week: 7, month: 30 };
 var PERIOD_LABEL = { day: 'сегодня', week: 'неделю', month: 'месяц' };
 var SMALL_SAMPLE = 20;
-var SMALL_NOTE = 'Мало сделок — результат может сильно отличаться';
+var FOCUS_NOTE = 'Фокус на качестве, а не на количестве сделок. Полную картину смотри во вкладке «Месяц»';
 
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
@@ -436,9 +436,10 @@ if (typeof document !== 'undefined') (function(){
     $('stProfit').textContent = (S.profit >= 0 ? '+' : '') + fmtMoney(S.profit);
     var small = S.trades < SMALL_SAMPLE;
     var stale = period !== 'month' && dailyIsOlderThanSnapshot();
-    $('sampleNote').classList.toggle('hidden', !small && !stale);
-    $('sampleNote').textContent = (stale ? 'Последние дневные данные от ' + normalizeLog()[normalizeLog().length - 1].date + ', новых дневных скриншотов пока нет.' + (small ? ' ' : '') : '') +
-      (small ? SMALL_NOTE : '');
+    var focus = period === 'day' || small;
+    $('sampleNote').classList.toggle('hidden', !focus && !stale);
+    $('sampleNote').textContent = (stale ? 'Последние дневные данные от ' + normalizeLog()[normalizeLog().length - 1].date + ', новых дневных скриншотов пока нет.' + (focus ? ' ' : '') : '') +
+      (focus ? FOCUS_NOTE : '');
     if (S.pairs && S.pairs.length){
       var chips = $('pairChips');
       chips.innerHTML = '';
@@ -454,8 +455,7 @@ if (typeof document !== 'undefined') (function(){
     }
     $('basis').textContent = 'Расчёт по реальной статистике счёта за ' + rangeText(S) + ': ' + S.trades + ' сделок, ' +
       fmtPct(S.winRate) + ' прибыльных, выплата ' + Math.round(S.payout * 100) +
-      '%. Прошлые результаты не гарантируют будущих, торговля может привести к потере всего депозита.' +
-      (small ? ' ' + SMALL_NOTE + '.' : '');
+      '%. Прошлые результаты не гарантируют будущих, торговля может привести к потере всего депозита.';
   }
 
   var pending = false, cache = {};
