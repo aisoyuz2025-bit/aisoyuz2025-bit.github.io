@@ -60,7 +60,7 @@
   .btn-yt{background:rgba(239,68,68,.12);border:1.5px solid #EF4444;color:#FCA5A5!important}
   .shield{display:block;text-align:center;margin-top:18px;font-size:13px;color:rgba(230,237,243,.5);text-decoration:none}
   .shield:hover{color:#10B981}
-  .periods{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:4px}
+  .periods{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:4px}
   .periods button{background:transparent;border:0;color:#9AA7B4;border-radius:12px;padding:11px 4px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
   .periods button.on{background:rgba(16,185,129,.16);color:#fff;box-shadow:inset 0 0 0 1.5px #10B981}
   .periods button:disabled{opacity:.38;cursor:not-allowed}
@@ -87,9 +87,8 @@
   </header>
 
   <nav class="periods" id="periods" role="tablist" aria-label="Период статистики">
-    <button type="button" role="tab" data-period="day" aria-selected="false">Сегодня</button>
-    <button type="button" role="tab" data-period="week" aria-selected="false">Неделя</button>
-    <button type="button" role="tab" data-period="month" aria-selected="true">Месяц</button>
+    <button type="button" role="tab" data-period="day" aria-selected="true">Сегодня</button>
+    <button type="button" role="tab" data-period="month" aria-selected="false">Месяц</button>
   </nav>
 
   <section class="card" id="statsCard">
@@ -161,9 +160,7 @@
 /* =====================================================================
    ЖУРНАЛ СТАТИСТИКИ
    1) Дневные скриншоты: добавьте в конец DAILY_LOG одну новую строку за день.
-      Вкладки «Сегодня» и «Неделя» пересчитаются сами:
-        Сегодня — последняя дата в журнале,
-        Неделя  — все записи за 7 дней до последней даты.
+      Вкладка «Сегодня» пересчитается сама (последняя дата в журнале):
       Месячные снимки сюда НЕ добавляйте — для них есть MONTHLY_SNAPSHOT.
    2) Месячный скриншот («Текущий месяц»): обновите MONTHLY_SNAPSHOT ниже
       (даты, сделки, победы, процент прибыльных, оборот, прибыль, пары).
@@ -185,7 +182,8 @@
    ===================================================================== */
 var DAILY_LOG = [
   { date: '21.11.2026', trades: 69, wins: 52, turnover: 5199.38, profit: 836.70, minTrade: 1, maxTrade: 1000, maxProfit: 817.88, note: 'накопленная статистика до 21.11' },
-  { date: '23.11.2026', trades: 4, wins: 4, turnover: 200, profit: 183, minTrade: 50, maxTrade: 50, maxProfit: 46 }
+  { date: '23.11.2026', trades: 4, wins: 4, turnover: 200, profit: 183, minTrade: 50, maxTrade: 50, maxProfit: 46 },
+  { date: '11.12.2026', trades: 4, wins: 4, turnover: 1386, profit: 1259.12, minTrade: 100, maxTrade: 786, maxProfit: 723.12 }
 ];
 
 /* Месячный снимок: декабрь 2026, скриншот от 12.12.2026 («Текущий месяц»). */
@@ -309,7 +307,7 @@ function snapshotPeriod(snap, log){
   return S;
 }
 
-// Есть ли месячный снимок новее последней дневной записи (тогда «Сегодня»/«Неделя» — старые данные).
+// Есть ли месячный снимок новее последней дневной записи (тогда «Сегодня» — старые данные).
 function dailyIsOlderThanSnapshot(log, snap){
   snap = snap === undefined ? MONTHLY_SNAPSHOT : snap;
   var list = normalizeLog(log);
@@ -366,9 +364,9 @@ if (typeof module !== 'undefined') module.exports = {
 if (typeof document !== 'undefined') (function(){
   var $ = function(id){ return document.getElementById(id); };
   var elStart = $('start'), elStake = $('stake'), elTrades = $('trades');
-  var KEY = 'apexCalc.v1';
+  var KEY = 'apexCalc.v2'; // v2: вкладки «Сегодня»/«Месяц», по умолчанию «Сегодня»
   var shown = {};
-  var period = 'month';
+  var period = 'day';
 
   function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify({ start: elStart.value, stake: elStake.value, trades: elTrades.value, period: period })); } catch(e){} }
@@ -490,8 +488,8 @@ if (typeof document !== 'undefined') (function(){
   }
 
   var st = load();
-  if (st.period === 'day' || st.period === 'week' || st.period === 'month') period = st.period;
-  if (!getPeriod(period)) period = 'month';
+  if (st.period === 'day' || st.period === 'month') period = st.period; // 'week' и прочее -> «Сегодня»
+  if (!getPeriod(period)) period = getPeriod('day') ? 'day' : 'month';
   if (st.start) elStart.value = Math.max(1, Math.floor(Number(st.start)) || 20);
   elStake.value = st.stake ? Math.max(1, Math.floor(Number(st.stake)) || 1) : defaultStake(readStart());
   if (st.trades) elTrades.value = Math.min(300, Math.max(1, Number(st.trades) || 30));
