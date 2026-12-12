@@ -70,6 +70,11 @@
   .stats-grid small{display:block;font-size:11.5px;color:#9AA7B4;margin-bottom:4px}
   .stats-grid strong{font-size:16px;font-weight:800}
   .sample-note{font-size:13px;color:#F5D27A;margin-top:12px;text-align:center;line-height:1.4}
+  .pairs{margin-top:12px}
+  .pairs small{display:block;font-size:11.5px;color:#9AA7B4;margin-bottom:6px;text-align:center}
+  .pair-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .pair-chips span{font-size:11.5px;font-weight:600;color:#B4C0CC;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 9px;white-space:nowrap}
+  .pair-chips span.lead{color:#F5D27A;border-color:rgba(245,210,122,.45);background:rgba(245,210,122,.08)}
   .empty-msg{font-size:15px;color:#B4C0CC;text-align:center;padding:8px 4px;line-height:1.45}
   .hidden{display:none!important}
 </style>
@@ -95,6 +100,10 @@
       <div><small>Прибыльных</small><strong id="stWin">—</strong></div>
       <div><small>Оборот</small><strong id="stTurnover">—</strong></div>
       <div><small>Прибыль</small><strong id="stProfit">—</strong></div>
+    </div>
+    <div class="pairs hidden" id="pairsBlock">
+      <small>Торговые пары за период</small>
+      <div class="pair-chips" id="pairChips"></div>
     </div>
     <p class="sample-note hidden" id="sampleNote">Мало сделок — результат может сильно отличаться</p>
     <p class="empty-msg hidden" id="emptyMsg">Статистика за этот период появится скоро</p>
@@ -151,15 +160,22 @@
 <script>
 /* =====================================================================
    ЖУРНАЛ СТАТИСТИКИ
-   Чтобы обновить калькулятор, добавьте в конец DAILY_LOG одну новую
-   строку за день. Вкладки «Сегодня / Неделя / Месяц» пересчитаются сами:
-     Сегодня — последняя дата в журнале,
-     Неделя  — все записи за 7 дней до последней даты,
-     Месяц   — все записи за 30 дней до последней даты.
+   1) Дневные скриншоты: добавьте в конец DAILY_LOG одну новую строку за день.
+      Вкладки «Сегодня» и «Неделя» пересчитаются сами:
+        Сегодня — последняя дата в журнале,
+        Неделя  — все записи за 7 дней до последней даты.
+      Месячные снимки сюда НЕ добавляйте — для них есть MONTHLY_SNAPSHOT.
+   2) Месячный скриншот («Текущий месяц»): обновите MONTHLY_SNAPSHOT ниже
+      (даты, сделки, победы, процент прибыльных, оборот, прибыль, пары).
+      Вкладка «Месяц» показывает этот снимок плюс дневные записи DAILY_LOG
+      с датой позже конца снимка (to). Если MONTHLY_SNAPSHOT = null,
+      «Месяц» считается из журнала за 30 дней, как раньше.
    Если дата уже есть, новая запись с той же датой заменит старую.
    date      — дата дня (ДД.ММ.ГГГГ)
-   trades    — число сделок за день
+   trades    — число сделок
    wins      — число прибыльных сделок
+   winRate   — необязательно: доля прибыльных, если на скриншоте указан
+               округлённый процент (например 0.76 для «76%»)
    turnover  — оборот, $
    profit    — прибыль, $
    minTrade  — минимальная сделка, $
@@ -171,6 +187,18 @@ var DAILY_LOG = [
   { date: '21.11.2026', trades: 69, wins: 52, turnover: 5199.38, profit: 836.70, minTrade: 1, maxTrade: 1000, maxProfit: 817.88, note: 'накопленная статистика до 21.11' },
   { date: '23.11.2026', trades: 4, wins: 4, turnover: 200, profit: 183, minTrade: 50, maxTrade: 50, maxProfit: 46 }
 ];
+
+/* Месячный снимок: декабрь 2026, скриншот от 12.12.2026 («Текущий месяц»). */
+var MONTHLY_SNAPSHOT = {
+  from: '01.12.2026', to: '12.12.2026',
+  trades: 172, wins: 131, winRate: 0.76,
+  turnover: 77736, profit: 29890.12,
+  minTrade: 100, maxTrade: 1200, maxProfit: 723.12,
+  pairs: ['AUDCHF_otc', 'AEDCNY_otc', 'QARCNY_otc', 'USDARS_otc', 'GBPUSD_otc', 'EURTRY_otc',
+          'EURJPY_otc', 'EURCHF_otc', 'CHFNOK_otc', 'CADCHF_otc', 'AUDUSD_otc', 'NZDUSD_otc'],
+  topPair: 'AUDCHF_otc',
+  note: 'декабрь 2026'
+};
 var PAYOUT = 0.92;
 /* ===================== КОНЕЦ НАСТРОЕК ===================== */
 
@@ -244,6 +272,51 @@ function aggregate(entries){
   };
 }
 
+// Месячный снимок (+ дневные записи после его конца) в том же формате, что aggregate().
+function snapshotPeriod(snap, log){
+  if (!snap) return null;
+  var later = normalizeLog(log).filter(function(e){ return parseDate(e.date) > parseDate(snap.to); });
+  var S = {
+    from: snap.from,
+    to: snap.to,
+    days: daysBetween(parseDate(snap.from), parseDate(snap.to)) + 1,
+    trades: snap.trades,
+    wins: snap.wins,
+    winRate: snap.winRate != null ? snap.winRate : (snap.trades ? snap.wins / snap.trades : 0),
+    payout: PAYOUT,
+    turnover: snap.turnover,
+    profit: snap.profit,
+    minTrade: snap.minTrade,
+    maxTrade: snap.maxTrade,
+    maxProfit: snap.maxProfit,
+    pairs: snap.pairs || null,
+    topPair: snap.topPair || null,
+    snapshot: true
+  };
+  if (later.length){
+    var A = aggregate(later);
+    S.trades += A.trades;
+    S.wins += A.wins;
+    S.winRate = S.trades ? S.wins / S.trades : 0;
+    S.turnover += A.turnover;
+    S.profit += A.profit;
+    S.minTrade = Math.min(S.minTrade, A.minTrade);
+    S.maxTrade = Math.max(S.maxTrade, A.maxTrade);
+    S.maxProfit = Math.max(S.maxProfit, A.maxProfit);
+    S.to = A.to;
+    S.days = daysBetween(parseDate(S.from), parseDate(S.to)) + 1;
+  }
+  return S;
+}
+
+// Есть ли месячный снимок новее последней дневной записи (тогда «Сегодня»/«Неделя» — старые данные).
+function dailyIsOlderThanSnapshot(log, snap){
+  snap = snap === undefined ? MONTHLY_SNAPSHOT : snap;
+  var list = normalizeLog(log);
+  if (!snap || !list.length) return false;
+  return parseDate(list[list.length - 1].date) < parseDate(snap.from);
+}
+
 function periodEntries(period, log){
   var list = normalizeLog(log);
   if (!list.length) return [];
@@ -258,7 +331,9 @@ function periodEntries(period, log){
   return out;
 }
 
-function getPeriod(period, log){
+function getPeriod(period, log, snap){
+  snap = snap === undefined ? MONTHLY_SNAPSHOT : snap;
+  if (period === 'month' && snap) return snapshotPeriod(snap, log);
   return aggregate(periodEntries(period, log));
 }
 
@@ -282,7 +357,8 @@ function simulate(start, stake, trades, S, runs){
 }
 
 if (typeof module !== 'undefined') module.exports = {
-  DAILY_LOG: DAILY_LOG, PAYOUT: PAYOUT, simulate: simulate, defaultStake: defaultStake,
+  DAILY_LOG: DAILY_LOG, MONTHLY_SNAPSHOT: MONTHLY_SNAPSHOT, PAYOUT: PAYOUT, snapshotPeriod: snapshotPeriod,
+  dailyIsOlderThanSnapshot: dailyIsOlderThanSnapshot, simulate: simulate, defaultStake: defaultStake,
   getPeriod: getPeriod, periodEntries: periodEntries, normalizeLog: normalizeLog,
   aggregate: aggregate, parseDate: parseDate
 };
@@ -310,6 +386,7 @@ if (typeof document !== 'undefined') (function(){
   function rangeText(S){
     if (!S) return '';
     var range = S.from === S.to ? S.from : (S.from + ' — ' + S.to);
+    if (S.snapshot) return range;
     return range + ' · ' + S.days + ' ' + daysWord(S.days);
   }
 
@@ -347,6 +424,7 @@ if (typeof document !== 'undefined') (function(){
     $('emptyMsg').classList.toggle('hidden', !empty);
     $('emptyMsg').textContent = 'Статистика за ' + (PERIOD_LABEL[period] || 'этот период') + ' появится скоро';
     $('calcBlock').classList.toggle('hidden', empty);
+    $('pairsBlock').classList.add('hidden');
     if (empty){
       $('statsRange').textContent = '';
       $('sampleNote').classList.add('hidden');
@@ -359,7 +437,23 @@ if (typeof document !== 'undefined') (function(){
     $('stTurnover').textContent = fmtMoney(S.turnover);
     $('stProfit').textContent = (S.profit >= 0 ? '+' : '') + fmtMoney(S.profit);
     var small = S.trades < SMALL_SAMPLE;
-    $('sampleNote').classList.toggle('hidden', !small);
+    var stale = period !== 'month' && dailyIsOlderThanSnapshot();
+    $('sampleNote').classList.toggle('hidden', !small && !stale);
+    $('sampleNote').textContent = (stale ? 'Последние дневные данные от ' + normalizeLog()[normalizeLog().length - 1].date + ', новых дневных скриншотов пока нет.' + (small ? ' ' : '') : '') +
+      (small ? SMALL_NOTE : '');
+    if (S.pairs && S.pairs.length){
+      var chips = $('pairChips');
+      chips.innerHTML = '';
+      var ordered = S.pairs.slice();
+      if (S.topPair && ordered.indexOf(S.topPair) > 0){ ordered.splice(ordered.indexOf(S.topPair), 1); ordered.unshift(S.topPair); }
+      ordered.forEach(function(p){
+        var el = document.createElement('span');
+        el.textContent = p;
+        if (p === S.topPair){ el.className = 'lead'; el.title = 'Самая большая доля сделок'; }
+        chips.appendChild(el);
+      });
+      $('pairsBlock').classList.remove('hidden');
+    }
     $('basis').textContent = 'Расчёт по реальной статистике счёта за ' + rangeText(S) + ': ' + S.trades + ' сделок, ' +
       fmtPct(S.winRate) + ' прибыльных, выплата ' + Math.round(S.payout * 100) +
       '%. Прошлые результаты не гарантируют будущих, торговля может привести к потере всего депозита.' +
