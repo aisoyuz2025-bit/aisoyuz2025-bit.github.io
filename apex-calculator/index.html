@@ -76,6 +76,16 @@
   .pair-chips span{font-size:11.5px;font-weight:600;color:#B4C0CC;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:4px 9px;white-space:nowrap}
   .pair-chips span.lead{color:#F5D27A;border-color:rgba(245,210,122,.45);background:rgba(245,210,122,.08)}
   .empty-msg{font-size:15px;color:#B4C0CC;text-align:center;padding:8px 4px;line-height:1.45}
+  .promo{border-color:rgba(16,185,129,.28);background:linear-gradient(180deg,rgba(16,185,129,.08),rgba(255,255,255,.03));margin:4px 0 14px;text-align:center}
+  .promo-title{font-size:13px;font-weight:700;color:#9AA7B4;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+  .promo-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .promo-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:24px;font-weight:800;letter-spacing:.16em;color:#6EE7B7;
+    background:rgba(0,0,0,.35);border:1.5px dashed rgba(16,185,129,.6);border-radius:12px;padding:8px 14px 8px 18px;user-select:all;-webkit-user-select:all}
+  .promo-bonus{font-size:18px;font-weight:800;color:#34D399}
+  .promo-copy{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #10B981;background:rgba(16,185,129,.12);color:#6EE7B7;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .promo-copy:active{transform:scale(.98)}
+  .promo-copy.done{background:#10B981;color:#05140F}
+  .promo-terms{font-size:13px;color:#9AA7B4;margin-top:10px}
   .hidden{display:none!important}
 </style>
 </head>
@@ -147,6 +157,18 @@
   </div>
 
   <p class="basis" id="basis"></p>
+
+  <section class="card promo" id="promo" aria-label="Промокод APEXAI">
+    <div class="promo-title">Промокод для пополнения</div>
+    <div class="promo-row">
+      <span class="promo-code" id="promoCode">APEXAI</span>
+      <span class="promo-bonus">+60% к депозиту</span>
+    </div>
+    <div class="promo-row" style="margin-top:10px">
+      <button type="button" class="promo-copy" id="promoCopy">Скопировать</button>
+    </div>
+    <div class="promo-terms">Мин. депозит $50 · Мин. оборот $1,500</div>
+  </section>
 
   <nav class="cta">
     <a class="btn-main" href="https://t.me/ApexBinaryRobot?start=telegram" target="_blank" rel="noopener">🚀 Запустить APEX ИИ</a>
@@ -510,6 +532,38 @@ if (typeof document !== 'undefined') (function(){
     recalc();
   });
   paintSlider(); recalc();
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('promoCopy');
+  if (!btn) return;
+  var CODE = 'APEXAI', timer = null;
+  function fallback(){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = CODE; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, CODE.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function done(ok){
+    btn.textContent = ok ? 'Скопировано ✓' : 'Скопируйте: APEXAI';
+    btn.classList.toggle('done', ok);
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function(){ btn.textContent = 'Скопировать'; btn.classList.remove('done'); }, 2000);
+  }
+  btn.addEventListener('click', function(){
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(CODE).then(function(){ done(true); }, function(){ done(fallback()); });
+    } else {
+      done(fallback());
+    }
+  });
 })();
 </script>
 </body>
