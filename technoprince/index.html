@@ -140,6 +140,18 @@ h2{font-size:clamp(26px,5.4vw,38px);line-height:1.12;letter-spacing:-.025em;font
 .ex .code{flex-wrap:wrap;height:auto;padding:7px;justify-content:center}
 .ex .code code{padding:0 4px}
 .ex .cp{flex:1 1 100%}
+.bx{position:relative;margin-top:14px;padding:18px 14px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(212,175,55,.12),rgba(212,175,55,.03));border:1px solid rgba(212,175,55,.45);display:flex;flex-direction:column;gap:10px}
+.bx-rec{position:absolute;top:-10px;left:14px;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#F3CF68,#D4AF37);color:#07080B;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.bx-btn{min-height:58px;font-size:16.5px;width:100%;padding:0 10px;line-height:1.2}
+@media(max-width:420px){.bx{padding:18px 10px 10px}.bx-btn{font-size:15px}.bx-code code{margin-left:6px}}
+.bx-code{height:46px}
+.bx-l{white-space:nowrap;font-size:11px;color:#8A8F9C;text-transform:uppercase;letter-spacing:.06em}
+.bx-code code{margin-right:auto;margin-left:8px;font-size:14px}
+.alt{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px;color:#8A8F9C}
+.alt-a{color:#C9CCD4;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.alt-c{display:inline-flex;align-items:center;gap:6px}
+.alt-c code{font-family:'JetBrains Mono',monospace;color:#C9CCD4;font-size:12px}
+.cp-s{height:24px;padding:0 8px;font-size:10.5px;color:#A5A9B4;background:transparent;border-color:var(--line)}
 .cp.ok{color:#04130D;background:var(--em);border-color:var(--em)}
 .path2{margin-top:18px;background:linear-gradient(160deg,rgba(18,20,27,.7),rgba(8,9,13,.7))}
 .path2 .path-t{font-size:17px}
@@ -284,16 +296,20 @@ footer{position:relative;z-index:1;margin-top:46px;padding:30px 0 calc(34px + va
     <h2>Зайти можно за 2 минуты</h2>
     <div class="join-grid">
       <div class="card path1 rv">
-        <span class="badge-rec">РЕКОМЕНДУЮ</span>
         <div class="path-t">Бесплатно через биржу</div>
         <ol class="steps">
           <li><span class="n">1</span><div>
-            <div class="st-t">Выбери биржу</div>
-            <div class="ex">
-              <div class="ex-box"><a class="btn btn-gold ex-btn" data-link="bybit" target="_blank" rel="noopener noreferrer">Bybit</a><div class="code"><code id="codeBybit"></code><button class="cp" data-copyid="codeBybit">Копировать</button></div></div>
-              <div class="ex-box"><a class="btn btn-gold ex-btn" data-link="bingx" target="_blank" rel="noopener noreferrer">BingX</a><div class="code"><code id="codeBingx"></code><button class="cp" data-copyid="codeBingx">Копировать</button></div></div>
+            <div class="st-t">Зарегистрируйся на BingX</div>
+            <div class="bx">
+              <span class="bx-rec">Рекомендуем</span>
+              <a class="btn btn-gold bx-btn" data-link="bingx" target="_blank" rel="noopener noreferrer">Зарегистрироваться на BingX</a>
+              <div class="code bx-code"><span class="bx-l">Реф-код</span><code id="codeBingx"></code><button class="cp" data-copyid="codeBingx">Копировать</button></div>
             </div>
-            <p class="st-p">Регистрируйся по моей ссылке — или введи реф-код при регистрации.</p>
+            <div class="alt">
+              <span class="alt-t">Уже есть Bybit? Тоже подходит:</span>
+              <a class="alt-a" data-link="bybit" target="_blank" rel="noopener noreferrer">Bybit ↗</a>
+              <span class="alt-c">код <code id="codeBybit"></code> <button class="cp cp-s" data-copyid="codeBybit">Копировать</button></span>
+            </div>
           </div></li>
           <li><span class="n">2</span><div>
             <div class="st-t" id="step2t"></div>
@@ -540,7 +556,7 @@ function activeCard(s) {
     <div class="lv-grid"><div class="lv"><div class="l">Вход</div><div class="v">${fmtPrice(s.entry)}</div></div><div class="lv"><div class="l" style="color:#c46072">Стоп</div><div class="v" style="color:#FF6A82">${fmtPrice(s.stopLoss)}</div></div><div class="lv"><div class="l" style="color:#4fbf98">Тейк</div><div class="v" style="color:var(--em)">${s.tps.map(fmtPrice).join(' · ')}</div></div></div>
     <div data-dist="${esc(s.id)}">${distHTML(s)}</div>
     ${s.note ? `<p style="margin-top:12px;font-size:13px;color:#9AA0AC">${esc(s.note)}</p>` : ''}
-    <div class="two" style="margin-top:14px"><a class="btn btn-gold" style="min-height:50px;font-size:14px" href="${esc(D.links.bybit)}" target="_blank" rel="noopener noreferrer">Bybit →</a><a class="btn btn-ghost" style="min-height:50px;font-size:14px" href="${esc(D.links.bingx)}" target="_blank" rel="noopener noreferrer">BingX →</a></div>`;
+    <div class="two" style="margin-top:14px"><a class="btn btn-gold" style="min-height:50px;font-size:14px" href="${esc(D.links.bingx)}" target="_blank" rel="noopener noreferrer">BingX →</a><a class="btn btn-ghost" style="min-height:50px;font-size:14px" href="${esc(D.links.bybit)}" target="_blank" rel="noopener noreferrer">Bybit →</a></div>`;
 }
 function renderNow() {
   const el = $('#nowCard'), list = D.activeSignals;
