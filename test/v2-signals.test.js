@@ -154,8 +154,11 @@ t('ссылки и адреса оплаты совпадают со старо�
   assert.ok(html.includes('USDT · BEP20 (BNB Chain)'));
   assert.ok(html.includes('USDT · ERC20 (Ethereum)'));
   assert.ok(html.includes('USDC · ERC20 (Ethereum)'));
-  assert.ok(html.includes('$36'));
-  assert.ok(html.includes('$400'));
+  assert.ok(html.includes('$79'));
+  assert.ok(html.includes('$799'));
+  assert.ok(html.includes('Цена растёт вместе с историей сделок: следующий пересмотр после 30 закрытых сигналов.'));
+  assert.ok(!html.includes('$36'));
+  assert.ok(!html.includes('$400'));
   assert.strictEqual((json.match(/"id":/g) || []).length, 1);
 });
 
