@@ -70,7 +70,7 @@
 
   function phaseOf(now) {
     if (seekPhase != null) return seekPhase;
-    if (reduce) return 0.52;
+    if (reduce) return 0.5;
     var u = (now % CYCLE) / CYCLE;
     if (u < 0.46) return ease(u / 0.46) * 0.5;
     if (u < 0.62) return 0.5;
@@ -78,10 +78,10 @@
   }
 
   function layoutFigure(w, h) {
-    var figH = h * 0.82;
+    var figH = h * 0.8;
     var figW = figH * aspect;
-    if (figW > w * 0.92) {
-      figW = w * 0.92;
+    if (figW > w * 0.96) {
+      figW = w * 0.96;
       figH = figW / aspect;
     }
     return { x: (w - figW) / 2, y: (h - figH) / 2, w: figW, h: figH };
@@ -93,19 +93,27 @@
     var gather = p <= 0.5 ? p / 0.5 : 1 - (p - 0.5) / 0.5;
     if (!parts.length) return;
     var box = layoutFigure(w, h);
-    ctx.globalCompositeOperation = 'lighter';
+    var held = gather > 0.995;
+    ctx.globalCompositeOperation = 'source-over';
     for (var i = 0; i < parts.length; i++) {
       var pt = parts[i];
-      var x = pt.sx + (pt.tx - pt.sx) * gather;
-      var y = pt.sy + (pt.ty - pt.sy) * gather;
+      var x = held ? pt.tx : pt.sx + (pt.tx - pt.sx) * gather;
+      var y = held ? pt.ty : pt.sy + (pt.ty - pt.sy) * gather;
       var px = box.x + x * box.w;
       var py = box.y + y * box.h;
-      var alpha = (pt.b / 255) * (mobile ? 0.72 : 0.9);
-      ctx.fillStyle = 'rgba(156, 236, 196, ' + alpha.toFixed(3) + ')';
-      var s = pt.b > 200 ? (mobile ? 1.35 : 1.7) : (mobile ? 1 : 1.15);
-      ctx.fillRect(px, py, s, s);
+      var edge = pt.b > 180;
+      var flick = 0.88 + 0.12 * Math.sin((now || 0) * 0.002 + i * 0.41);
+      if (edge) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(168, 255, 214, ' + (0.78 * flick).toFixed(3) + ')';
+        var s = mobile ? 1.15 : 1.5;
+        ctx.fillRect(px, py, s, s);
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(150, 210, 176, ' + (0.18 * flick).toFixed(3) + ')';
+        ctx.fillRect(px, py, 1, 1);
+      }
     }
-    ctx.globalCompositeOperation = 'source-over';
   }
 
   function frame(now) {
@@ -184,12 +192,18 @@
 
   function arm(list, ratio) {
     mobile = window.matchMedia('(max-width: 720px)').matches;
-    var limit = mobile ? Math.min(list.length, 2200) : list.length;
-    var chosen = list;
-    if (list.length > limit) {
-      var stride = list.length / limit;
-      chosen = [];
-      for (var i = 0; i < limit; i++) chosen.push(list[Math.floor(i * stride)]);
+    var edges = [];
+    var fill = [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i][2] > 180) edges.push(list[i]);
+      else fill.push(list[i]);
+    }
+    var chosen = edges;
+    if (mobile && fill.length > 700) {
+      var stride = fill.length / 700;
+      for (var j = 0; j < 700; j++) chosen.push(fill[Math.floor(j * stride)]);
+    } else {
+      chosen = edges.concat(fill);
     }
     aspect = ratio || 0.35;
     parts = chosen.map(function (row) {
@@ -211,7 +225,7 @@
   onResize();
   if (!reduce) raf = requestAnimationFrame(frame);
   if (bot) {
-    fetch('optimus-points.json', { cache: 'force-cache' }).then(function (res) { return res.json(); }).then(function (data) {
+    fetch('optimus-points.json').then(function (res) { return res.json(); }).then(function (data) {
       arm(data.p || [], data.a);
       window.TPScene.ready = true;
     }).catch(function () { window.TPScene.ready = false; });
