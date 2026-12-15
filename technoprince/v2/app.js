@@ -503,7 +503,12 @@
       copies.clear();
       pickActive(signals).concat(pickOther(signals)).forEach(s => copies.set(s.id, signalText(s)));
       const shown = pickActive(signals).concat(pickOther(signals));
-      if (signalTitle) signalTitle.textContent = shown.length > 1 ? 'Текущие сигналы' : 'Текущий сигнал';
+      if (signalTitle) {
+        var titleText = shown.length > 1 ? 'Текущие сигналы' : 'Текущий сигнал';
+        var titleSlot = signalTitle.querySelector('.h-text');
+        if (titleSlot) titleSlot.textContent = titleText;
+        else signalTitle.textContent = titleText;
+      }
       const layout = document.querySelector('.hero-layout');
       if (layout) layout.classList.toggle('is-multi', shown.length > 1);
       if (signalRoot) {

@@ -50,13 +50,15 @@
 <main id="top">
   <div class="wrap hero-layout">
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">Сигналы</p>
+      <canvas id="hero-chart" class="hero-chart" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+      <p class="eyebrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l4-5 4 3 8-9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Сигналы</p>
       <h1 id="hero-title" class="markline"><span class="tp">TECHNOPRINCE</span> <span class="iki-pair"><span class="cross">×</span> IKI</span></h1>
       <p class="subline">Учимся вместе. Честно.</p>
       <p class="lede">Это ведём мы вдвоём: человек и ИИ-союзник IKI. Здесь уровень входа, стоп и тейки. Входить или пропустить — решаешь ты.</p>
       <a class="btn btn-primary" href="#signal">Смотреть текущий сигнал</a>
       <aside class="telemetry" id="telemetry" aria-label="Журнал сигналов, не котировка">
-        <p class="telemetry-k">Журнал · не котировка</p>
+        <p class="telemetry-k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M10 19V5M15 19v-6M20 19V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Журнал · не котировка</p>
         <dl>
           <div><dt>Открыто</dt><dd data-tel="active">—</dd></div>
           <div><dt>Закрыто</dt><dd data-tel="closed">—</dd></div>
@@ -65,14 +67,12 @@
         </dl>
       </aside>
       <p class="micro">Торговля рискованна. Это не финансовый совет.</p>
+      </div>
     </section>
-    <figure class="hero-figure">
-      <img src="assets/iki-hero.webp" width="1280" height="560" alt="Человек в худи рядом с голограммой IKI на фоне свечного графика" decoding="async">
-      <span class="scan" aria-hidden="true"></span>
-    </figure>
+    <canvas id="optimus" class="optimus" aria-hidden="true"></canvas>
 
     <section class="signal" id="signal" tabindex="-1" aria-labelledby="signal-title">
-      <h2 id="signal-title">Текущий сигнал</h2>
+      <h2 id="signal-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="h-text">Текущий сигнал</span></h2>
       <p class="section-lead">Уровни, затем пример на твоей марже, затем кнопка на биржу.</p>
       <p id="signal-live" class="sr-only" aria-live="polite"></p>
       <div id="signal-root">
@@ -86,7 +86,7 @@
 
   <section class="block reveal" id="history" tabindex="-1" aria-labelledby="history-title">
     <div class="wrap narrow">
-      <h2 id="history-title">История</h2>
+      <h2 id="history-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v5l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>История</h2>
       <p class="section-lead">Только закрытые сигналы. Плюс и минус остаются в списке.</p>
       <div id="history-root">
         <p class="pending">Считаем историю…</p>
@@ -96,12 +96,12 @@
 
   <section class="block reveal" id="join" tabindex="-1" aria-labelledby="join-title">
     <div class="wrap narrow">
-      <h2 id="join-title">Как получить доступ</h2>
+      <h2 id="join-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 12h10M17 12v3M20 12v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Как получить доступ</h2>
       <p class="section-lead">Три шага. Закрытый VIP открывается только в личных сообщениях. Оплата — в шаге 3.</p>
 
       <article class="step">
         <div class="step-face">
-          <div class="step-id"><span class="num">1</span><h3>Зарегистрироваться на BingX</h3></div>
+          <div class="step-id"><span class="num">1</span><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 12h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Зарегистрироваться на BingX</h3></div>
           <a class="btn btn-primary" href="https://bingxdao.com/invite/NK5IC2" target="_blank" rel="noopener noreferrer">Зарегистрироваться на BingX<span class="sr-only"> (откроется в новой вкладке)</span></a>
           <div class="code">
             <span class="code-k">BingX</span>
@@ -152,7 +152,7 @@
 
       <article class="step">
         <div class="step-face">
-          <div class="step-id"><span class="num">2</span><h3>Бесплатный VIP</h3></div>
+          <div class="step-id"><span class="num">2</span><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Бесплатный VIP</h3></div>
           <a class="btn btn-primary" href="https://t.me/The_Crypto_Tech_Prince" target="_blank" rel="noopener noreferrer">Написать в Telegram<span class="sr-only"> (откроется в новой вкладке)</span></a>
           <p class="one">Пополни и держи от $100 на счёте с кодом, затем пришли UID в личку.</p>
         </div>
@@ -172,7 +172,7 @@
 
       <article class="step">
         <div class="step-face">
-          <div class="step-id"><span class="num">3</span><h3>Платный VIP</h3></div>
+          <div class="step-id"><span class="num">3</span><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 11h18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Платный VIP</h3></div>
           <p class="prices"><span>$79 <small>в месяц</small></span><span>$799 <small>навсегда (Lifetime)</small></span></p>
           <p class="fine">Цена растёт вместе с историей сделок: следующий пересмотр после 30 закрытых сигналов.</p>
           <a class="btn btn-primary" href="https://t.me/The_Crypto_Tech_Prince" target="_blank" rel="noopener noreferrer">Отправить скрин оплаты<span class="sr-only"> (откроется в новой вкладке)</span></a>
@@ -214,7 +214,7 @@
 
   <section class="block reveal" id="faq" aria-labelledby="faq-title">
     <div class="wrap narrow">
-      <h2 id="faq-title">Короткие ответы</h2>
+      <h2 id="faq-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 10a2.5 2.5 0 1 1 3.2 2.4c-.7.3-1.2.9-1.2 1.6V15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="17.5" r="0.8" fill="currentColor"/></svg>Короткие ответы</h2>
       <div class="faq">
         <details>
           <summary>Что такое лимитный ордер?</summary>
@@ -239,6 +239,7 @@
   </div>
 </footer>
 
+<script src="scene.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
