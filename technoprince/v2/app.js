@@ -71,6 +71,9 @@
       result: normResult(src.result),
       resultNote: src.resultNote ? String(src.resultNote) : '',
       reasoning: src.reasoning ? String(src.reasoning) : '',
+      exit: num(src.exit),
+      pnlUsdt: num(src.pnlUsdt),
+      marginPercent: num(src.marginPercent),
       openedAt: src.openedAt || null,
       filledAt: src.filledAt || null,
       closedAt: src.closedAt || null
@@ -279,11 +282,22 @@
     return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
   }
 
+  function formatRecorded(n, suffix) {
+    const abs = Math.abs(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202F\u00A0]/g, ' ');
+    const sign = n < 0 ? '−' : n > 0 ? '+' : '';
+    return sign + abs + suffix;
+  }
+
   function outcomeHtml(signal) {
     const view = resultView(signal);
-    return '<section class="outcome"><p class="flow-k">2 · Фактический итог</p><p class="result ' + view.cls + '">' +
+    const facts = [];
+    if (signal.exit != null) facts.push('Выход ' + formatPrice(signal.exit));
+    if (signal.pnlUsdt != null) facts.push(formatRecorded(signal.pnlUsdt, ' USDT'));
+    if (signal.marginPercent != null) facts.push(formatRecorded(signal.marginPercent, '% маржи, с комиссией'));
+    return '<section class="outcome"><p class="flow-k">Фактический итог</p><p class="result ' + view.cls + '">' +
       esc(view.label) + (view.note ? '<small>' + esc(view.note) + '</small>' : '') +
-      '</p><p class="hint">Это записанный результат закрытой сделки, не прогноз.</p></section>';
+      (facts.length ? '<small>' + esc(facts.join(' · ')) + '</small>' : '') +
+      '</p><p class="hint">Цифры записаны по сделке. Это не прогноз и не обещание следующей.</p></section>';
   }
 
   function calcBlock(signal) {
@@ -400,8 +414,8 @@
   }
 
   function emptyCurrent() {
-    return '<div class="card"><h3 class="pair" style="font-size:26px">Сейчас нет открытого сигнала</h3>' +
-      '<p class="hint">Новый сетап появится здесь, когда будет лимитный вход. Пока его нет — сделки по сигналу нет.</p>' +
+    return '<div class="card empty-live"><h3>Сейчас открытых сигналов нет — следующий опубликуем, когда рынок даст сетап.</h3>' +
+      '<p class="hint">Пока сетапа нет, сделки по сигналу нет. Закрытые остаются в истории.</p>' +
       rulesHtml() + '</div>';
   }
 

@@ -388,6 +388,8 @@ h3 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
 .tone-win { color: var(--accent-soft); }
 .tone-loss { color: var(--down); }
 .stats-note, .empty-note { margin: 16px 0 0; color: var(--muted); font-size: 15.5px; }
+.empty-live h3 { max-width: 16em; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; }
+.empty-live h3 { max-width: 16em; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; }
 .history-list { display: grid; gap: 14px; margin-top: 18px; }
 
 .step { margin-top: 14px; padding: 8px 18px 10px; }

@@ -1,5 +1,5 @@
 {
-  "_how_to_edit": "Меняйте массив signals и обновите страницу. Поля: id, pair, direction (LONG или SHORT), entry (цена лимита), stop, takeProfits [{price, closePercent}], leverage (например \"5x isolated\"), status (waiting | in_position | closed), result (null | win | loss | breakeven), reasoning, openedAt, filledAt, closedAt (ISO 8601). В историю и счётчики попадают только status closed. Открытая позиция туда не входит. Прибыль в долларах сайт сам не дорисовывает.",
+  "_how_to_edit": "Меняйте массив signals и обновите страницу. Поля: id, pair, direction (LONG или SHORT), entry (цена лимита), stop, takeProfits [{price, closePercent}], leverage (например \"5x isolated\"), status (waiting | in_position | closed), result (null | win | loss | breakeven), resultNote, exit, pnlUsdt, marginPercent, reasoning, openedAt, filledAt, closedAt (ISO 8601). В историю и счётчики попадают только status closed. pnlUsdt и marginPercent пишите как есть, сайт их не выдумывает.",
   "signals": [
     {
       "id": "1",
@@ -12,12 +12,16 @@
         { "price": 43550, "closePercent": 40 }
       ],
       "leverage": "5x isolated",
-      "status": "in_position",
-      "result": null,
+      "status": "closed",
+      "result": "loss",
+      "resultNote": "Стоп",
+      "exit": 45850.6,
+      "pnlUsdt": -6.41,
+      "marginPercent": -6.43,
       "reasoning": "Снят кластер шорт-ликвидаций 45 150–45 220. На отскоке открытый интерес плоский, у ритейла растёт соотношение лонг/шорт.",
       "openedAt": "2026-12-15T17:25:00+07:00",
       "filledAt": "2026-12-15T17:25:00+07:00",
-      "closedAt": null
+      "closedAt": "2026-12-15T19:33:00+07:00"
     }
   ]
 }

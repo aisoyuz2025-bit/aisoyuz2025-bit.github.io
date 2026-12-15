@@ -20,12 +20,15 @@ t('в файле один реальный сигнал BTC/USDT SHORT', () => {
   assert.strictEqual(s.id, '1');
   assert.strictEqual(s.pair, 'BTC/USDT');
   assert.strictEqual(s.direction, 'SHORT');
-  assert.strictEqual(s.status, 'in_position');
+  assert.strictEqual(s.status, 'closed');
   assert.strictEqual(s.entry, 45300);
   assert.strictEqual(s.stop, 45850);
+  assert.strictEqual(s.exit, 45850.6);
+  assert.strictEqual(s.pnlUsdt, -6.41);
+  assert.strictEqual(s.marginPercent, -6.43);
+  assert.strictEqual(s.result.outcome, 'loss');
   assert.deepStrictEqual(s.takeProfits.map(tp => tp.price), [44400, 43550]);
   assert.deepStrictEqual(s.takeProfits.map(tp => tp.closePercent), [60, 40]);
-  assert.strictEqual(s.result.outcome, null);
   assert.ok(s.reasoning.includes('45 150'));
 });
 
@@ -41,20 +44,27 @@ t('плечо и цена читаются по-русски', () => {
   assert.strictEqual(TP.formatPrice(43550), '43 550');
 });
 
-t('открытый сигнал не попадает в историю и не считается плюсом', () => {
-  assert.strictEqual(TP.pickActive(seed).length, 1);
-  assert.strictEqual(TP.pickClosed(seed).length, 0);
-  assert.deepStrictEqual(TP.computeStats(seed), { closed: 0, wins: 0, losses: 0, flat: 0, unmarked: 0 });
+t('закрытый сигнал №1: один минус, ноль плюсов, пустой текущий', () => {
+  assert.strictEqual(TP.pickActive(seed).length, 0);
+  assert.strictEqual(TP.pickClosed(seed).length, 1);
+  assert.deepStrictEqual(TP.computeStats(seed), { closed: 1, wins: 0, losses: 1, flat: 0, unmarked: 0 });
   const html = TP.historyHtml(seed);
-  assert.ok(html.includes('>0</b><span>Закрыто</span>'));
+  assert.ok(html.includes('>1</b><span>Закрыто</span>'));
   assert.ok(html.includes('>0</b><span>В плюсе</span>'));
-  assert.ok(html.includes('>0</b><span>В минусе</span>'));
-  assert.ok(html.includes('Открытый сигнал в историю не входит'));
-  assert.ok(!html.includes('BTC/USDT'));
+  assert.ok(html.includes('>1</b><span>В минусе</span>'));
+  assert.ok(html.includes('BTC/USDT'));
+  assert.ok(html.includes('Минус'));
+  assert.ok(html.includes('−6,41 USDT'));
+  assert.ok(html.includes('−6,43% маржи, с комиссией'));
+  assert.ok(html.includes('19:33 UTC+7'));
+  assert.ok(TP.currentHtml(seed).includes('Сейчас открытых сигналов нет — следующий опубликуем, когда рынок даст сетап'));
 });
 
-t('карточка текущего сигнала показывает уровни, правила и статус', () => {
-  const html = TP.currentHtml(seed);
+t('карточка открытого сигнала показывает уровни, правила и статус', () => {
+  const open = TP.normalizeSignal(Object.assign({}, data.signals[0], {
+    status: 'in_position', result: null, resultNote: '', exit: null, pnlUsdt: null, marginPercent: null, closedAt: null
+  }));
+  const html = TP.currentHtml([open]);
   assert.ok(html.includes('BTC/USDT'));
   assert.ok(html.includes('Шорт'));
   assert.ok(html.includes('В позиции'));
@@ -108,7 +118,7 @@ t('статистика считает и плюс, и минус только �
 });
 
 t('пустой список показывает спокойное пустое состояние', () => {
-  assert.ok(TP.currentHtml([]).includes('Сейчас нет открытого сигнала'));
+  assert.ok(TP.currentHtml([]).includes('Сейчас открытых сигналов нет'));
   assert.ok(TP.historyHtml([]).includes('Закрытых сигналов пока нет'));
 });
 
@@ -140,6 +150,7 @@ t('ссылки и адреса оплаты совпадают со старо�
   assert.ok(html.includes('0xcf738b46e3308f64c9b481ca968be03164e9b5bf'));
   assert.ok(html.includes('USDT · TRC20 (Tron)'));
   assert.ok(html.includes('USDT · BEP20 (BNB Chain)'));
+  assert.ok(html.includes('USDT · ERC20 (Ethereum)'));
   assert.ok(html.includes('USDC · ERC20 (Ethereum)'));
   assert.ok(html.includes('$36'));
   assert.ok(html.includes('$400'));
@@ -162,7 +173,7 @@ t('пример на марже считает стоп и каждый тейк
 
 t('несколько активных сигналов дают отдельную карточку каждому, закрытый показывает итог', () => {
   const extra = [
-    seed[0],
+    TP.normalizeSignal(Object.assign({}, data.signals[0], { status: 'in_position', result: null, closedAt: null })),
     TP.normalizeSignal({ id: '2', pair: 'ETH/USDT', direction: 'LONG', entry: 2000, stop: 1900, takeProfits: [{ price: 2200, closePercent: 100 }], leverage: '3x isolated', status: 'waiting' }),
     TP.normalizeSignal({ id: '3', pair: 'SOL/USDT', direction: 'SHORT', entry: 140, stop: 148, takeProfits: [{ price: 120, closePercent: 100 }], leverage: '5x isolated', status: 'in_position' }),
     TP.normalizeSignal({ id: '4', pair: 'XRP/USDT', direction: 'LONG', entry: 0.5, stop: 0.45, takeProfits: [{ price: 0.6, closePercent: 100 }], leverage: '2x isolated', status: 'closed', result: 'loss', resultNote: 'Стоп' })
