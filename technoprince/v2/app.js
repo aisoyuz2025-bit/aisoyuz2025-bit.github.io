@@ -290,13 +290,13 @@
 
   function outcomeHtml(signal) {
     const view = resultView(signal);
-    const facts = [];
-    if (signal.exit != null) facts.push('Выход ' + formatPrice(signal.exit));
-    if (signal.pnlUsdt != null) facts.push(formatRecorded(signal.pnlUsdt, ' USDT'));
-    if (signal.marginPercent != null) facts.push(formatRecorded(signal.marginPercent, '% маржи, с комиссией'));
+    const parts = [view.label];
+    if (view.note) parts.push(view.note);
+    if (signal.exit != null) parts.push('Выход ' + formatPrice(signal.exit));
+    if (signal.pnlUsdt != null) parts.push(formatRecorded(signal.pnlUsdt, ' USDT'));
+    if (signal.marginPercent != null) parts.push(formatRecorded(signal.marginPercent, '% маржи с комиссией'));
     return '<section class="outcome"><p class="flow-k">Фактический итог</p><p class="result ' + view.cls + '">' +
-      esc(view.label) + (view.note ? '<small>' + esc(view.note) + '</small>' : '') +
-      (facts.length ? '<small>' + esc(facts.join(' · ')) + '</small>' : '') +
+      esc(parts.join(' · ')) +
       '</p><p class="hint">Цифры записаны по сделке. Это не прогноз и не обещание следующей.</p></section>';
   }
 
@@ -556,7 +556,7 @@
 
   function decodeNumbers(root) {
     if (!root || prefersStill()) return;
-    root.querySelectorAll('.lvl-price, .stat b, .outcome .result').forEach((el, index) => {
+    root.querySelectorAll('.lvl-price, .stat b').forEach((el, index) => {
       const finalText = el.textContent;
       if (!/\d/.test(finalText)) return;
       const delay = index * 28;

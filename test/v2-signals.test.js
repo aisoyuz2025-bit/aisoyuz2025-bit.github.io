@@ -55,7 +55,7 @@ t('закрытый сигнал №1: один минус, ноль плюсо�
   assert.ok(html.includes('BTC/USDT'));
   assert.ok(html.includes('Минус'));
   assert.ok(html.includes('−6,41 USDT'));
-  assert.ok(html.includes('−6,43% маржи, с комиссией'));
+  assert.ok(html.includes('Минус · Стоп · Выход 45 850,6 · −6,41 USDT · −6,43% маржи с комиссией'));
   assert.ok(html.includes('19:33 UTC+7'));
   assert.ok(TP.currentHtml(seed).includes('Сейчас открытых сигналов нет — следующий опубликуем, когда рынок даст сетап'));
 });
