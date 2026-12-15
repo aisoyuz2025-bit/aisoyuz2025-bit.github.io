@@ -253,7 +253,7 @@
     return '<dl class="times">' + rows.map(r => '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>').join('') + '</dl>';
   }
 
-  function cardHtml(signal, mode) {
+  function cardHtml(signal, mode, index) {
     const st = statusView(signal);
     const dirCls = signal.direction === 'SHORT' ? 'dir-short' : 'dir-long';
     const lev = formatLeverage(signal.leverage);
@@ -261,7 +261,8 @@
     const copy = mode === 'current'
       ? '<button type="button" class="btn btn-copy" data-copy-signal="' + esc(signal.id) + '">Скопировать уровни</button>'
       : '';
-    return '<article class="card">' +
+    const motion = mode === 'history' ? ' rise-child" style="--i:' + (Number(index) || 0) + '"' : '"';
+    return '<article class="card' + motion + '>' +
       '<div class="card-top"><span class="pill ' + st.cls + '">' +
         (st.dot ? '<span class="live-dot" aria-hidden="true"></span>' : '') + esc(st.label) +
       '</span><span class="sig-id">' + (signal.id ? '№ ' + esc(signal.id) : '') + '</span></div>' +
@@ -285,7 +286,7 @@
 
   function statCell(label, value, tone) {
     const cls = value && tone ? ' class="' + tone + '"' : '';
-    return '<div class="stat"><b' + cls + '>' + value + '</b><span>' + esc(label) + '</span></div>';
+    return '<div class="stat"><b' + cls + ' data-count="' + Number(value) + '">' + value + '</b><span>' + esc(label) + '</span></div>';
   }
 
   function historyHtml(signals) {
@@ -306,7 +307,7 @@
         ? 'Открытый сигнал в историю не входит. Когда он закроется, итог появится здесь — плюс или минус.'
         : 'Закрытых сигналов пока нет. Когда сделка закроется, она появится здесь — с плюсом или с минусом.');
     const list = closed.length
-      ? '<div class="history-list">' + closed.map(s => cardHtml(s, 'history')).join('') + '</div>'
+      ? '<div class="history-list">' + closed.map((s, i) => cardHtml(s, 'history', i)).join('') + '</div>'
       : '';
     return '<div class="stats' + (extra ? ' more' : '') + '" aria-label="Счётчики закрытых сигналов">' + cells.join('') + '</div>' +
       '<p class="stats-note">' + esc(note) + '</p>' + list;
@@ -335,6 +336,7 @@
       return;
     }
     booted = true;
+    revealOnScroll();
     const signalRoot = document.getElementById('signal-root');
     const historyRoot = document.getElementById('history-root');
     const signalLive = document.getElementById('signal-live');
@@ -366,7 +368,10 @@
       pickActive(signals).concat(pickOther(signals)).forEach(s => copies.set(s.id, signalText(s)));
       if (signalTitle) signalTitle.textContent = pickActive(signals).length > 1 ? 'Текущие сигналы' : 'Текущий сигнал';
       if (signalRoot) signalRoot.innerHTML = currentHtml(signals);
-      if (historyRoot) historyRoot.innerHTML = historyHtml(signals);
+      if (historyRoot) {
+        historyRoot.innerHTML = historyHtml(signals);
+        animateWhenSeen(historyRoot);
+      }
       if (signalLive) signalLive.textContent = liveText(signals);
     }).catch(() => {
       const msg = '<p class="empty-note">Не получилось прочитать signals.json. Проверьте файл и обновите страницу.</p>';
@@ -374,6 +379,68 @@
       if (historyRoot) historyRoot.innerHTML = msg;
       if (signalLive) signalLive.textContent = 'Сигнал не загрузился.';
     });
+  }
+
+  function prefersStill() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function revealOnScroll() {
+    const nodes = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    if (!nodes.length || prefersStill() || !('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('motion');
+    const vh = window.innerHeight || 800;
+    nodes.forEach(node => {
+      if (node.getBoundingClientRect().top < vh * 0.92) node.classList.add('in');
+    });
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    nodes.forEach(node => { if (!node.classList.contains('in')) io.observe(node); });
+  }
+
+  function animateCounts(root) {
+    if (!root || prefersStill()) return;
+    root.querySelectorAll('[data-count]').forEach(el => {
+      const target = Number(el.getAttribute('data-count'));
+      if (!Number.isFinite(target) || target === 0) {
+        el.textContent = String(Number.isFinite(target) ? target : 0);
+        return;
+      }
+      const start = performance.now();
+      const dur = 720;
+      function frame(now) {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = String(Math.round(target * eased));
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      el.textContent = '0';
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function animateWhenSeen(el) {
+    if (!el || prefersStill()) return;
+    const visible = () => {
+      const rect = el.getBoundingClientRect();
+      return rect.top < (window.innerHeight || 800) * 0.92 && rect.bottom > 0;
+    };
+    if (visible()) {
+      animateCounts(el);
+      return;
+    }
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      animateCounts(el);
+      io.disconnect();
+    }, { threshold: 0.3 });
+    io.observe(el);
   }
 
   async function loadSignals() {

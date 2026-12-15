@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07080B">
+<meta name="theme-color" content="#071410">
 <meta name="color-scheme" content="dark">
 <title>TECHNOPRINCE — сигналы с лимитом, стопом и тейками</title>
 <meta name="description" content="TECHNOPRINCE: крипто-сигналы с лимитным входом, стопом и тейками. Текущий сетап, история закрытых сделок и как получить доступ. Не финансовый совет.">
@@ -18,6 +18,16 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <div class="mesh"></div>
+  <span class="spark s1"></span>
+  <span class="spark s2"></span>
+  <span class="spark s3"></span>
+  <span class="spark s4"></span>
+</div>
 <a class="skip" href="#signal">К текущему сигналу</a>
 
 <header class="top">
@@ -37,6 +47,42 @@
 <main id="top">
   <div class="wrap hero-layout">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-visual" aria-hidden="true">
+        <svg class="orbit-art" viewBox="0 0 280 280">
+          <defs>
+            <linearGradient id="tpMint" x1="36" y1="24" x2="250" y2="250" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f4fff9"/>
+              <stop offset="0.45" stop-color="#8ef0c8"/>
+              <stop offset="1" stop-color="#1c7a62"/>
+            </linearGradient>
+            <radialGradient id="tpCore" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(140 146) scale(34)">
+              <stop stop-color="#f3cf68" stop-opacity="0.85"/>
+              <stop offset="1" stop-color="#f3cf68" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="140" cy="146" r="34" fill="url(#tpCore)"/>
+          <g class="spin-a">
+            <ellipse cx="140" cy="146" rx="116" ry="42" stroke="url(#tpMint)" stroke-width="1.15" opacity="0.85" transform="rotate(-24 140 146)"/>
+            <circle cx="252" cy="124" r="2.6" fill="#e7fff6"/>
+          </g>
+          <g class="spin-b">
+            <ellipse cx="140" cy="146" rx="70" ry="116" stroke="rgba(170,255,220,0.4)" stroke-width="1" transform="rotate(28 140 146)"/>
+            <circle cx="78" cy="48" r="2.2" fill="#b8ffe4"/>
+          </g>
+          <circle cx="140" cy="146" r="62" stroke="rgba(180,255,225,0.28)" stroke-dasharray="2 9"/>
+          <circle cx="90" cy="118" r="17" stroke="url(#tpMint)" stroke-width="1.6"/>
+          <path d="M64 178c10-26 22-40 44-40 16 6 26 22 28 42" stroke="url(#tpMint)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M198 102l18 10v20l-18 10-18-10v-20z" stroke="#d8fff0" stroke-width="1.5" fill="rgba(120,230,190,0.1)"/>
+          <path d="M198 114l8 4.5v9l-8 4.5-8-4.5v-9z" stroke="#f4fff9" stroke-width="1"/>
+          <path d="M106 128c14-14 22-10 34 8" stroke="#f3cf68" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M176 124c-10-8-20-2-28 14" stroke="#9dffdf" stroke-width="1.25" stroke-linecap="round"/>
+          <circle cx="140" cy="146" r="8.5" stroke="rgba(243,207,104,0.55)"/>
+          <circle cx="140" cy="146" r="4" fill="#f3cf68"/>
+          <circle cx="48" cy="150" r="1.7" fill="#9dffdf"/>
+          <circle cx="230" cy="186" r="1.7" fill="#9dffdf"/>
+          <path d="M48 150l42-16M198 132l32 54" stroke="rgba(160,255,220,0.35)" stroke-width="1"/>
+        </svg>
+      </div>
       <p class="eyebrow">The Crypto Tech Prince</p>
       <h1 id="hero-title">Сигналы с лимитом, стопом и тейками.</h1>
       <p class="lede">TECHNOPRINCE публикует уровень входа, стоп и тейки. Входить или пропустить — решаешь ты.</p>
@@ -56,7 +102,7 @@
     </section>
   </div>
 
-  <section class="block" id="history" tabindex="-1" aria-labelledby="history-title">
+  <section class="block reveal" id="history" tabindex="-1" aria-labelledby="history-title">
     <div class="wrap narrow">
       <h2 id="history-title">История</h2>
       <p class="section-lead">Только закрытые сигналы. Плюс и минус остаются в списке.</p>
@@ -66,7 +112,7 @@
     </div>
   </section>
 
-  <section class="block" id="join" tabindex="-1" aria-labelledby="join-title">
+  <section class="block reveal" id="join" tabindex="-1" aria-labelledby="join-title">
     <div class="wrap narrow">
       <h2 id="join-title">Как получить доступ</h2>
       <p class="section-lead">Три шага. Закрытый VIP открывается только в личных сообщениях.</p>
@@ -121,7 +167,7 @@
     </div>
   </section>
 
-  <section class="block" id="faq" aria-labelledby="faq-title">
+  <section class="block reveal" id="faq" aria-labelledby="faq-title">
     <div class="wrap narrow">
       <h2 id="faq-title">Короткие ответы</h2>
       <div class="faq">
