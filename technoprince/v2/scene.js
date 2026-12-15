@@ -56,115 +56,10 @@
     ctx.stroke();
   }
 
-  function capsule(ctx, x1, y1, x2, y2, r) {
-    var ang = Math.atan2(y2 - y1, x2 - x1);
-    ctx.beginPath();
-    ctx.arc(x1, y1, r, ang + Math.PI / 2, ang - Math.PI / 2, true);
-    ctx.arc(x2, y2, r, ang - Math.PI / 2, ang + Math.PI / 2, true);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  /* Front view, viewBox 200×460. Visor is cut out so the face stays dark. */
-  function paintMask(ctx) {
-    ctx.clearRect(0, 0, 200, 460);
-    ctx.fillStyle = '#fff';
-    /* Rounded helmet, wider than it is tall. */
-    ctx.beginPath();
-    ctx.ellipse(100, 46, 34, 28, 0, 0, Math.PI * 2);
-    ctx.fill();
-    roundRect(ctx, 91, 70, 18, 16, 7);
-    /* Shoulder caps sit outside the chest. */
-    ctx.beginPath();
-    ctx.arc(48, 108, 22, 0, Math.PI * 2);
-    ctx.arc(152, 108, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(58, 98);
-    ctx.quadraticCurveTo(100, 88, 142, 98);
-    ctx.lineTo(150, 158);
-    ctx.quadraticCurveTo(100, 172, 50, 158);
-    ctx.closePath();
-    ctx.fill();
-    /* Three abdomen bands, then a pelvis. Gaps stay empty. */
-    roundRect(ctx, 70, 166, 60, 13, 5);
-    roundRect(ctx, 74, 184, 52, 12, 5);
-    roundRect(ctx, 78, 201, 44, 11, 5);
-    roundRect(ctx, 68, 218, 64, 16, 7);
-    function side(sign) {
-      var s = sign;
-      capsule(ctx, 100 + s * 58, 122, 100 + s * 70, 188, 8);
-      capsule(ctx, 100 + s * 70, 188, 100 + s * 76, 248, 6.5);
-      ctx.beginPath();
-      ctx.ellipse(100 + s * 80, 258, 10, 11, s * -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      capsule(ctx, 100 + s * 70, 256, 100 + s * 60, 270, 2.3);
-      for (var f = 0; f < 4; f++) {
-        var spread = (f - 1.5) * 5;
-        capsule(ctx, 100 + s * (78 + spread * 0.25), 268, 100 + s * (78 + spread), 300, 1.7);
-      }
-      capsule(ctx, 100 + s * 18, 240, 100 + s * 20, 330, 13);
-      capsule(ctx, 100 + s * 20, 330, 100 + s * 22, 396, 9);
-      ctx.beginPath();
-      ctx.ellipse(100 + s * 24, 406, 16, 7, s * 0.08, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    side(-1);
-    side(1);
-    /* Wide visor slot: the black face. */
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.beginPath();
-    ctx.ellipse(100, 50, 24, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-  }
-
-  function sampleTargets(limit) {
-    var mask = document.createElement('canvas');
-    mask.width = 200;
-    mask.height = 460;
-    var g = mask.getContext('2d', { willReadFrequently: true });
-    paintMask(g);
-    var img = g.getImageData(0, 0, 200, 460).data;
-    var all = [];
-    var step = 2;
-    for (var y = 0; y < 460; y += step) {
-      for (var x = 0; x < 200; x += step) {
-        if (img[(y * 200 + x) * 4 + 3] > 140) all.push({ x: (x + 1.5) / 200, y: (y + 1.5) / 460 });
-      }
-    }
-    if (all.length <= limit) return all;
-    var out = [];
-    var stride = all.length / limit;
-    for (var i = 0; i < limit; i++) out.push(all[Math.floor(i * stride)]);
-    return out;
-  }
-
   var chartView = chart ? resize(chart) : null;
   var botView = bot ? resize(bot) : null;
-  var count = mobile ? 900 : 3200;
-  var targets = bot ? sampleTargets(count) : [];
-  var parts = targets.map(function (t) {
-    var ang = Math.random() * Math.PI * 2;
-    var rad = 0.15 + Math.random() * 0.85;
-    return {
-      tx: t.x,
-      ty: t.y,
-      sx: 0.5 + Math.cos(ang) * rad * 0.55,
-      sy: 0.5 + Math.sin(ang) * rad * 0.48
-    };
-  });
+  var aspect = 0.35;
+  var parts = [];
   var running = true;
   var raf = 0;
   var seekPhase = null;
@@ -183,11 +78,11 @@
   }
 
   function layoutFigure(w, h) {
-    var figH = h * (mobile ? 0.92 : 0.9);
-    var figW = figH * (200 / 460);
-    if (figW > w * 0.86) {
-      figW = w * 0.86;
-      figH = figW * (460 / 200);
+    var figH = h * 0.82;
+    var figW = figH * aspect;
+    if (figW > w * 0.92) {
+      figW = w * 0.92;
+      figH = figW / aspect;
     }
     return { x: (w - figW) / 2, y: (h - figH) / 2, w: figW, h: figH };
   }
@@ -196,17 +91,19 @@
     ctx.clearRect(0, 0, w, h);
     var p = reduce ? 0.5 : phaseOf(now);
     var gather = p <= 0.5 ? p / 0.5 : 1 - (p - 0.5) / 0.5;
+    if (!parts.length) return;
     var box = layoutFigure(w, h);
     ctx.globalCompositeOperation = 'lighter';
-    var glow = mobile ? 0.55 : 0.82;
     for (var i = 0; i < parts.length; i++) {
       var pt = parts[i];
       var x = pt.sx + (pt.tx - pt.sx) * gather;
       var y = pt.sy + (pt.ty - pt.sy) * gather;
       var px = box.x + x * box.w;
       var py = box.y + y * box.h;
-      ctx.fillStyle = 'rgba(150, 235, 190, ' + glow + ')';
-      ctx.fillRect(px, py, mobile ? 1.6 : 1.8, mobile ? 1.6 : 1.8);
+      var alpha = (pt.b / 255) * (mobile ? 0.72 : 0.9);
+      ctx.fillStyle = 'rgba(156, 236, 196, ' + alpha.toFixed(3) + ')';
+      var s = pt.b > 200 ? (mobile ? 1.35 : 1.7) : (mobile ? 1 : 1.15);
+      ctx.fillRect(px, py, s, s);
     }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -285,7 +182,38 @@
     }
   };
 
+  function arm(list, ratio) {
+    mobile = window.matchMedia('(max-width: 720px)').matches;
+    var limit = mobile ? Math.min(list.length, 2200) : list.length;
+    var chosen = list;
+    if (list.length > limit) {
+      var stride = list.length / limit;
+      chosen = [];
+      for (var i = 0; i < limit; i++) chosen.push(list[Math.floor(i * stride)]);
+    }
+    aspect = ratio || 0.35;
+    parts = chosen.map(function (row) {
+      var ang = Math.random() * Math.PI * 2;
+      var rad = 0.18 + Math.random() * 0.9;
+      return {
+        tx: row[0] / 1000,
+        ty: row[1] / 1000,
+        b: row[2],
+        sx: 0.5 + Math.cos(ang) * rad * 0.62,
+        sy: 0.5 + Math.sin(ang) * rad * 0.55
+      };
+    });
+    onResize();
+    if (reduce) frame(0);
+    else if (!raf) raf = requestAnimationFrame(frame);
+  }
+
   onResize();
-  if (reduce) frame(0);
-  else raf = requestAnimationFrame(frame);
+  if (!reduce) raf = requestAnimationFrame(frame);
+  if (bot) {
+    fetch('optimus-points.json', { cache: 'force-cache' }).then(function (res) { return res.json(); }).then(function (data) {
+      arm(data.p || [], data.a);
+      window.TPScene.ready = true;
+    }).catch(function () { window.TPScene.ready = false; });
+  }
 })();
