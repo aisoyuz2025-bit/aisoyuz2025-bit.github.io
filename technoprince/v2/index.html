@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080B">
+<meta name="color-scheme" content="dark">
+<title>TECHNOPRINCE — сигналы с лимитом, стопом и тейками</title>
+<meta name="description" content="TECHNOPRINCE: крипто-сигналы с лимитным входом, стопом и тейками. Текущий сетап, история закрытых сделок и как получить доступ. Не финансовый совет.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TECHNOPRINCE — сигналы с лимитом, стопом и тейками">
+<meta property="og:description" content="Один сетап: лимитный вход, стоп и тейки. История закрытых сделок считается из данных. Не финансовый совет.">
+<meta property="og:locale" content="ru_RU">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#signal">К текущему сигналу</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">TP</span>
+      <span class="word">TECHNOPRINCE</span>
+    </a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#signal">Сигнал</a>
+      <a href="#history">История</a>
+      <a href="#join">Вход</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero-layout">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">The Crypto Tech Prince</p>
+      <h1 id="hero-title">Сигналы с лимитом, стопом и тейками.</h1>
+      <p class="lede">TECHNOPRINCE публикует уровень входа, стоп и тейки. Входить или пропустить — решаешь ты.</p>
+      <a class="btn btn-primary" href="#signal">Смотреть текущий сигнал</a>
+      <p class="micro">Торговля рискованна. Это не финансовый совет.</p>
+    </section>
+
+    <section class="signal" id="signal" tabindex="-1" aria-labelledby="signal-title">
+      <h2 id="signal-title">Текущий сигнал</h2>
+      <p id="signal-live" class="sr-only" aria-live="polite"></p>
+      <div id="signal-root">
+        <p class="pending">Загружаем сигнал…</p>
+      </div>
+      <noscript>
+        <p class="empty-note">Включите JavaScript, чтобы увидеть сигнал из файла signals.json.</p>
+      </noscript>
+    </section>
+  </div>
+
+  <section class="block" id="history" tabindex="-1" aria-labelledby="history-title">
+    <div class="wrap narrow">
+      <h2 id="history-title">История</h2>
+      <p class="section-lead">Только закрытые сигналы. Плюс и минус остаются в списке.</p>
+      <div id="history-root">
+        <p class="pending">Считаем историю…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="join" tabindex="-1" aria-labelledby="join-title">
+    <div class="wrap narrow">
+      <h2 id="join-title">Как получить доступ</h2>
+      <p class="section-lead">Три шага. Закрытый VIP открывается только в личных сообщениях.</p>
+
+      <ol class="steps">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <div>
+            <h3>Зарегистрируйся с кодом</h3>
+            <p>Основной вариант — BingX. Код вводишь сам при регистрации, отдельной ссылки-приглашения здесь нет.</p>
+            <div class="code">
+              <span class="code-k">BingX</span>
+              <code id="code-bingx" translate="no">NK5IC2</code>
+              <button type="button" class="copy" data-copy="NK5IC2">Копировать</button>
+            </div>
+            <p class="exchange-link"><a href="https://bingx.com/" target="_blank" rel="noopener noreferrer">Сайт BingX<span class="sr-only"> (откроется в новой вкладке)</span></a></p>
+
+            <p class="or">Если удобнее Bybit — тот же шаг, другой код.</p>
+            <div class="code">
+              <span class="code-k">Bybit</span>
+              <code id="code-bybit" translate="no">PULSECRYPTO</code>
+              <button type="button" class="copy" data-copy="PULSECRYPTO">Копировать</button>
+            </div>
+            <p class="exchange-link"><a href="https://www.bybit.com/" target="_blank" rel="noopener noreferrer">Сайт Bybit<span class="sr-only"> (откроется в новой вкладке)</span></a></p>
+            <p class="fine">Код пригласительный: биржа может отчислять автору часть своей комиссии. Для тебя тариф биржи от этого не меняется, деньги остаются на твоём счёте.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <div>
+            <h3>Бесплатный VIP</h3>
+            <p>Пополни счёт, зарегистрированный с кодом, и держи на нём от $100. Потом пришли UID — номер аккаунта в профиле биржи — в личные сообщения.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <div>
+            <h3>Или платный VIP</h3>
+            <p>$36 в месяц или $400 один раз, навсегда. Оплата тем же сообщением в личку. Ссылки на закрытый чат на этой странице нет.</p>
+          </div>
+        </li>
+      </ol>
+
+      <a class="btn btn-primary btn-block" href="https://t.me/The_Crypto_Tech_Prince" target="_blank" rel="noopener noreferrer">Написать в Telegram<span class="sr-only"> (откроется в новой вкладке)</span></a>
+      <p class="fine center">Чат с @The_Crypto_Tech_Prince. Сюда же — UID для бесплатного входа или вопрос по оплате.</p>
+
+      <div class="channel">
+        <p><strong>Открытый канал.</strong> Бесплатный разбор, без доступа в VIP.</p>
+        <a href="https://t.me/+OuZDsoYFso5mYzAy" target="_blank" rel="noopener noreferrer">Открыть канал<span class="sr-only"> (откроется в новой вкладке)</span></a>
+      </div>
+      <p id="copy-status" class="sr-only" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faq-title">
+    <div class="wrap narrow">
+      <h2 id="faq-title">Короткие ответы</h2>
+      <div class="faq">
+        <details>
+          <summary>Что такое лимитный ордер?</summary>
+          <p>Заявка по твоей цене. Сделка открывается, только если рынок доходит до этого уровня. Не дошёл — позиции нет, баланс не трогается. В сигналах TECHNOPRINCE вход только лимитный.</p>
+        </details>
+        <details>
+          <summary>Что такое стоп?</summary>
+          <p>Цена, на которой позиция закрывается, если сценарий не сработал. Так убыток ограничен заранее — если стоп исполнился. В каждом сигнале стоп указан до входа.</p>
+        </details>
+        <details>
+          <summary>Сколько рисковать на сделку?</summary>
+          <p>Ориентир — 1–2% депозита, не больше. Плечо не прибавляет денег: оно увеличивает и движение в плюс, и движение в минус. Размер позиции считай от расстояния до стопа, а не от размера плеча.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap narrow">
+    <p>Торговля криптовалютой, особенно с плечом, может привести к потере депозита. Материалы TECHNOPRINCE — не финансовый совет и не обещание результата. Прошлые сделки не говорят, что будет дальше.</p>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
