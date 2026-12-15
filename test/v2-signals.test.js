@@ -1,0 +1,138 @@
+// Запуск: node test/v2-signals.test.js
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const TP = require('../technoprince/v2/app.js');
+
+let passed = 0;
+function t(name, fn) {
+  fn();
+  passed += 1;
+  console.log('✓ ' + name);
+}
+
+const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../technoprince/v2/signals.json'), 'utf8'));
+const seed = data.signals.map(TP.normalizeSignal);
+
+t('в файле один реальный сигнал BTC/USDT SHORT', () => {
+  assert.strictEqual(seed.length, 1);
+  const s = seed[0];
+  assert.strictEqual(s.id, '1');
+  assert.strictEqual(s.pair, 'BTC/USDT');
+  assert.strictEqual(s.direction, 'SHORT');
+  assert.strictEqual(s.status, 'in_position');
+  assert.strictEqual(s.entry, 45300);
+  assert.strictEqual(s.stop, 45850);
+  assert.deepStrictEqual(s.takeProfits.map(tp => tp.price), [44400, 43550]);
+  assert.deepStrictEqual(s.takeProfits.map(tp => tp.closePercent), [60, 40]);
+  assert.strictEqual(s.result.outcome, null);
+  assert.ok(s.reasoning.includes('45 150'));
+});
+
+t('время исполнения — 15 декабря 2026, 17:25 UTC+7', () => {
+  assert.strictEqual(TP.formatUtc7(seed[0].filledAt), '15 декабря 2026, 17:25 UTC+7');
+  assert.strictEqual(TP.formatUtc7('2026-12-15T10:25:00Z'), '15 декабря 2026, 17:25 UTC+7');
+});
+
+t('плечо и цена читаются по-русски', () => {
+  assert.strictEqual(TP.formatLeverage('5x isolated'), 'плечо 5× · изолированная маржа');
+  assert.strictEqual(TP.formatLeverage('20x cross'), 'плечо 20× · кросс-маржа');
+  assert.strictEqual(TP.formatPrice(45300), '45 300');
+  assert.strictEqual(TP.formatPrice(43550), '43 550');
+});
+
+t('открытый сигнал не попадает в историю и не считается плюсом', () => {
+  assert.strictEqual(TP.pickActive(seed).length, 1);
+  assert.strictEqual(TP.pickClosed(seed).length, 0);
+  assert.deepStrictEqual(TP.computeStats(seed), { closed: 0, wins: 0, losses: 0, flat: 0, unmarked: 0 });
+  const html = TP.historyHtml(seed);
+  assert.ok(html.includes('>0</b><span>Закрыто</span>'));
+  assert.ok(html.includes('>0</b><span>В плюсе</span>'));
+  assert.ok(html.includes('>0</b><span>В минусе</span>'));
+  assert.ok(html.includes('Открытый сигнал в историю не входит'));
+  assert.ok(!html.includes('BTC/USDT'));
+});
+
+t('карточка текущего сигнала показывает уровни, правила и статус', () => {
+  const html = TP.currentHtml(seed);
+  assert.ok(html.includes('BTC/USDT'));
+  assert.ok(html.includes('Шорт'));
+  assert.ok(html.includes('В позиции'));
+  assert.ok(html.includes('45 300'));
+  assert.ok(html.includes('45 850'));
+  assert.ok(html.includes('44 400'));
+  assert.ok(html.includes('43 550'));
+  assert.ok(html.includes('закрыть 60%'));
+  assert.ok(html.includes('закрыть 40%'));
+  assert.ok(html.includes('Только лимитный вход'));
+  assert.ok(html.includes('Всегда есть стоп'));
+  assert.ok(html.includes('Тейков от 1 до 3'));
+  assert.ok(html.includes('не размер прибыли'));
+  assert.ok(html.includes('17:25 UTC+7'));
+  assert.ok(html.includes('Скопировать уровни'));
+  const rows = TP.ladder(seed[0]).map(r => r.role);
+  assert.deepStrictEqual(rows, ['stop', 'entry', 'tp', 'tp']);
+});
+
+t('статистика считает и плюс, и минус только у закрытых', () => {
+  const mixed = [
+    { status: 'closed', result: 'win', pair: 'AAA', closedAt: '2026-12-01T00:00:00Z' },
+    { status: 'closed', result: 'loss', pair: 'BBB', closedAt: '2026-12-02T00:00:00Z' },
+    { status: 'closed', result: 'loss', pair: 'CCC', closedAt: '2026-12-03T00:00:00Z' },
+    { status: 'closed', result: 'breakeven', pair: 'DDD', closedAt: '2026-12-04T00:00:00Z' },
+    { status: 'closed', result: null, pair: 'EEE', closedAt: '2026-12-05T00:00:00Z' },
+    { status: 'in_position', result: 'win', pair: 'FFF' },
+    { status: 'waiting', result: 'win', pair: 'GGG' },
+    { status: 'in position', pair: 'HHH' }
+  ].map(TP.normalizeSignal);
+  const stats = TP.computeStats(mixed);
+  assert.strictEqual(stats.closed, 5);
+  assert.strictEqual(stats.wins, 1);
+  assert.strictEqual(stats.losses, 2);
+  assert.strictEqual(stats.flat, 1);
+  assert.strictEqual(stats.unmarked, 1);
+  assert.strictEqual(TP.pickActive(mixed).length, 3);
+  const history = TP.historyHtml(mixed);
+  assert.ok(history.includes('Плюс'));
+  assert.ok(history.includes('Минус'));
+  assert.ok(history.includes('Ноль'));
+  assert.ok(history.includes('Итог не указан'));
+  assert.ok(!history.includes('FFF'));
+  assert.ok(!history.includes('GGG'));
+  assert.ok(!history.includes('HHH'));
+  const closedPairs = TP.pickClosed(mixed).map(s => s.pair);
+  assert.deepStrictEqual(closedPairs, ['EEE', 'DDD', 'CCC', 'BBB', 'AAA']);
+});
+
+t('пустой список показывает спокойное пустое состояние', () => {
+  assert.ok(TP.currentHtml([]).includes('Сейчас нет открытого сигнала'));
+  assert.ok(TP.historyHtml([]).includes('Закрытых сигналов пока нет'));
+});
+
+t('лестница лонга идёт сверху вниз по цене', () => {
+  const s = TP.normalizeSignal({
+    direction: 'LONG', entry: 100, stop: 95,
+    takeProfits: [{ price: 110, closePercent: 50 }, { price: 120, closePercent: 50 }],
+    status: 'waiting'
+  });
+  assert.deepStrictEqual(TP.ladder(s).map(r => r.price), [120, 110, 100, 95]);
+});
+
+t('на странице нет партнёрской ссылки BingX и закрытого VIP-инвайта', () => {
+  const dir = path.join(__dirname, '../technoprince/v2');
+  for (const file of fs.readdirSync(dir)) {
+    const text = fs.readFileSync(path.join(dir, file), 'utf8');
+    assert.ok(!/bingxdao/i.test(text), file + ' содержит bingxdao');
+    assert.ok(!/t\.me\/\+NZG/i.test(text), file + ' содержит закрытый инвайт');
+    assert.ok(!/\+NZG/i.test(text), file);
+  }
+  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  assert.ok(html.includes('NK5IC2'));
+  assert.ok(html.includes('PULSECRYPTO'));
+  assert.ok(html.includes('https://t.me/The_Crypto_Tech_Prince'));
+  assert.ok(html.includes('https://t.me/+OuZDsoYFso5mYzAy'));
+  assert.ok(html.includes('https://bingx.com/'));
+  assert.ok(!html.includes('partner.bybit.com'));
+});
+
+console.log(passed + ' tests passed');
