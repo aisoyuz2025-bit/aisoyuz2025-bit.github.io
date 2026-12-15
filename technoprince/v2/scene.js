@@ -129,18 +129,24 @@
     drawTraces(ctx, w, h, time);
   }
 
-  function strokeGlow(ctx, color, alpha, width) {
+  function strokeNeon(ctx, glow, shadow, core, alpha, width) {
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(' + color + ', ' + (alpha * 0.28).toFixed(3) + ')';
-    ctx.lineWidth = width + 3.2;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.shadowBlur = mobile ? 7 : 12;
+    ctx.shadowColor = shadow;
+    ctx.strokeStyle = glow;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = width + 1.4;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(' + color + ', ' + (alpha * 0.62).toFixed(3) + ')';
-    ctx.lineWidth = width + 1.15;
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.55, alpha * 2.6);
+    ctx.strokeStyle = core;
+    ctx.lineWidth = Math.max(0.85, width * 0.7);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(232, 255, 246, ' + Math.min(0.9, alpha * 1.25).toFixed(3) + ')';
-    ctx.lineWidth = Math.max(0.75, width * 0.55);
-    ctx.stroke();
+    ctx.restore();
   }
 
   function markBtc(ctx, s) {
@@ -217,12 +223,12 @@
   }
 
   var marks = [
-    { draw: markBtc, x: 0.84, y: 0.16, depth: 0.9, phase: 0.4, color: '156, 232, 206' },
-    { draw: markEth, x: 0.06, y: 0.86, depth: 0.48, phase: 1.6, color: '126, 214, 224' },
-    { draw: markSol, x: 0.92, y: 0.7, depth: 0.7, phase: 2.4, color: '168, 226, 196' },
-    { draw: markBnb, x: 0.05, y: 0.28, depth: 0.32, phase: 0.8, color: '146, 206, 214' },
-    { draw: markXrp, x: 0.94, y: 0.48, depth: 0.4, phase: 3.1, color: '176, 196, 228' },
-    { draw: markTon, x: 0.16, y: 0.94, depth: 0.5, phase: 2.0, color: '140, 220, 204' }
+    { draw: markBtc, x: 0.84, y: 0.16, depth: 0.9, phase: 0.4, glow: 'rgba(247, 147, 26, 1)', shadow: 'rgba(247, 147, 26, 0.95)', core: 'rgba(255, 236, 214, 0.95)' },
+    { draw: markEth, x: 0.06, y: 0.86, depth: 0.48, phase: 1.6, glow: 'rgba(124, 92, 255, 1)', shadow: 'rgba(124, 92, 255, 0.95)', core: 'rgba(236, 232, 255, 0.95)' },
+    { draw: markSol, x: 0.92, y: 0.7, depth: 0.7, phase: 2.4, sol: true, shadow: 'rgba(80, 230, 255, 0.9)', core: 'rgba(255, 250, 255, 0.95)' },
+    { draw: markBnb, x: 0.05, y: 0.28, depth: 0.32, phase: 0.8, glow: 'rgba(243, 186, 47, 1)', shadow: 'rgba(243, 186, 47, 0.95)', core: 'rgba(255, 244, 214, 0.95)' },
+    { draw: markXrp, x: 0.94, y: 0.48, depth: 0.4, phase: 3.1, glow: 'rgba(80, 220, 255, 1)', shadow: 'rgba(80, 220, 255, 0.95)', core: 'rgba(232, 252, 255, 0.95)' },
+    { draw: markTon, x: 0.16, y: 0.94, depth: 0.5, phase: 2.0, glow: 'rgba(120, 235, 255, 1)', shadow: 'rgba(120, 235, 255, 0.95)', core: 'rgba(236, 255, 255, 0.95)' }
   ];
 
   function drawMarks(ctx, w, h, time) {
@@ -235,20 +241,26 @@
       var x = m.x * w + dx;
       var y = m.y * h + dy * 0.65;
       var size = (mobile ? 15 : 20) + depth * (mobile ? 10 : 16);
-      var shimmer = reduce ? 1 : 0.86 + 0.14 * Math.sin(time * 0.0011 + m.phase);
-      var alpha = (0.07 + depth * 0.07) * dim * 1.2 * shimmer;
+      var shimmer = reduce ? 1 : 0.84 + 0.16 * Math.sin(time * 0.0014 + m.phase);
+      var alpha = (0.08 + depth * 0.08) * dim * shimmer;
       ctx.save();
       ctx.translate(x, y);
+      var glow = m.glow;
+      if (m.sol) {
+        glow = ctx.createLinearGradient(-size, -size * 0.3, size, size * 0.3);
+        glow.addColorStop(0, 'rgba(0, 245, 230, 1)');
+        glow.addColorStop(1, 'rgba(230, 60, 220, 1)');
+      }
       m.draw(ctx, size);
-      strokeGlow(ctx, m.color, alpha, mobile ? 1.05 : 1.2);
-      var band = ((time * 0.012 + m.phase * 30) % (size * 2.6)) - size * 1.3;
+      strokeNeon(ctx, glow, m.shadow, m.core, alpha, mobile ? 1.05 : 1.15);
+      var band = ((time * 0.014 + m.phase * 30) % (size * 2.6)) - size * 1.3;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(-size * 1.2, band, size * 2.4, 1.6);
+      ctx.rect(-size * 1.2, band, size * 2.4, 1.5);
       ctx.clip();
       m.draw(ctx, size);
-      ctx.strokeStyle = 'rgba(244, 255, 250, ' + Math.min(0.75, alpha * 1.4).toFixed(3) + ')';
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = m.core;
+      ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
       ctx.restore();
@@ -277,12 +289,7 @@
         if (i === 0) ctx.moveTo(xx, yy);
         else ctx.lineTo(xx, yy);
       }
-      ctx.strokeStyle = 'rgba(150, 220, 196, ' + (alpha * 0.45).toFixed(3) + ')';
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(220, 255, 244, ' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
+      strokeNeon(ctx, 'rgba(0, 220, 210, 1)', 'rgba(0, 220, 210, 0.85)', 'rgba(230, 255, 252, 0.9)', alpha, 1);
       if (t !== 1) continue;
       var bodies = [16, -10, 20, -6, 12, 18];
       var cursor = x0 + 20;
@@ -290,13 +297,15 @@
         var body = bodies[c] * (0.65 + tr.depth * 0.4);
         var top = y + Math.min(0, body);
         var bh = Math.max(2, Math.abs(body));
-        ctx.strokeStyle = 'rgba(140, 214, 190, ' + (alpha * 0.9).toFixed(3) + ')';
-        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(cursor + 2.5, top - 5);
         ctx.lineTo(cursor + 2.5, top + bh + 5);
+        ctx.strokeStyle = 'rgba(0, 220, 210, ' + (alpha * 0.85).toFixed(3) + ')';
+        ctx.lineWidth = 1;
         ctx.stroke();
-        ctx.strokeRect(cursor, top, 5, bh);
+        ctx.beginPath();
+        ctx.rect(cursor, top, 5, bh);
+        strokeNeon(ctx, 'rgba(0, 220, 210, 1)', 'rgba(0, 220, 210, 0.7)', 'rgba(230, 255, 252, 0.85)', alpha * 0.9, 0.8);
         cursor += 14;
       }
     }
