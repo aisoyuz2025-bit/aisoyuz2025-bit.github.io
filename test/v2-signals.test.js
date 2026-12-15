@@ -136,7 +136,9 @@ t('ссылки и адреса оплаты совпадают со старо�
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   const json = fs.readFileSync(path.join(dir, 'signals.json'), 'utf8');
   for (const file of fs.readdirSync(dir)) {
-    const text = fs.readFileSync(path.join(dir, file), 'utf8');
+    const full = path.join(dir, file);
+    if (!fs.statSync(full).isFile()) continue;
+    const text = fs.readFileSync(full, 'utf8');
     assert.ok(!/t\.me\/\+NZG/i.test(text), file + ' содержит закрытый инвайт');
     assert.ok(!/\+NZG/i.test(text), file);
   }
@@ -155,6 +157,16 @@ t('ссылки и адреса оплаты совпадают со старо�
   assert.ok(html.includes('$36'));
   assert.ok(html.includes('$400'));
   assert.strictEqual((json.match(/"id":/g) || []).length, 1);
+});
+
+t('журнал считает факты из файла и не рисует котировку', () => {
+  const j = TP.journalReadout(seed);
+  assert.strictEqual(j.active, '0');
+  assert.strictEqual(j.closed, '1');
+  assert.strictEqual(j.losses, '1');
+  assert.ok(j.last.includes('BTC/USDT'));
+  assert.ok(j.last.includes('19:33 UTC+7'));
+  assert.ok(j.last.includes('−6,41 USDT'));
 });
 
 t('пример на марже считает стоп и каждый тейк, с примерной комиссией', () => {

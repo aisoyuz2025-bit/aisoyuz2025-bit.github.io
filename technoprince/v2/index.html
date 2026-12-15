@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0c0e">
+<meta name="theme-color" content="#070b0a">
 <meta name="color-scheme" content="dark">
-<title>TECHNOPRINCE — сигналы с лимитом, стопом и тейками</title>
-<meta name="description" content="TECHNOPRINCE: крипто-сигналы с лимитным входом, стопом и тейками. Текущий сетап, история закрытых сделок и как получить доступ. Не финансовый совет.">
+<title>TECHNOPRINCE × IKI — сигналы с лимитом, стопом и тейками</title>
+<meta name="description" content="TECHNOPRINCE и ИИ-союзник IKI: крипто-сигналы с лимитным входом, стопом и тейками. Учимся вместе. Честно. Не финансовый совет.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TECHNOPRINCE — сигналы с лимитом, стопом и тейками">
-<meta property="og:description" content="Один сетап: лимитный вход, стоп и тейки. История закрытых сделок считается из данных. Не финансовый совет.">
+<meta property="og:title" content="TECHNOPRINCE × IKI">
+<meta property="og:description" content="Учимся вместе. Честно. Уровни, стоп и тейки. Не финансовый совет.">
 <meta property="og:locale" content="ru_RU">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,13 +18,26 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="field" aria-hidden="true">
+  <div class="field-grid"></div>
+  <svg class="field-chart" viewBox="0 0 1200 280" preserveAspectRatio="none">
+    <polyline points="0,180 80,160 140,190 220,120 300,150 380,90 460,130 540,70 620,110 700,60 780,100 860,50 960,90 1040,40 1120,80 1200,55" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    <rect x="90" y="140" width="10" height="48"/>
+    <rect x="210" y="100" width="10" height="62"/>
+    <rect x="360" y="78" width="10" height="70"/>
+    <rect x="520" y="60" width="10" height="80"/>
+    <rect x="690" y="48" width="10" height="74"/>
+    <rect x="850" y="40" width="10" height="68"/>
+    <rect x="1020" y="36" width="10" height="58"/>
+  </svg>
+  <p class="field-glyphs">₿ &nbsp; Ξ &nbsp; USDT &nbsp; ₿ &nbsp; Ξ &nbsp; USDT &nbsp; ₿ &nbsp; Ξ &nbsp; USDT &nbsp; ₿ &nbsp; Ξ &nbsp; USDT</p>
+</div>
 <a class="skip" href="#signal">К текущему сигналу</a>
 
 <header class="top">
   <div class="wrap top-row">
-    <a class="brand" href="#top">
-      <span class="brand-mark" aria-hidden="true">TP</span>
-      <span class="word">TECHNOPRINCE</span>
+    <a class="brand" href="#top" aria-label="TECHNOPRINCE × IKI">
+      <span class="word"><span class="tp">TECHNOPRINCE</span> <span class="iki-pair"><span class="cross">×</span> IKI</span></span>
     </a>
     <nav class="nav" aria-label="Разделы">
       <a href="#signal">Сигнал</a>
@@ -37,12 +50,26 @@
 <main id="top">
   <div class="wrap hero-layout">
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">The Crypto Tech Prince</p>
-      <h1 id="hero-title">Сигналы с лимитом, стопом и тейками.</h1>
-      <p class="lede">TECHNOPRINCE публикует уровень входа, стоп и тейки. Входить или пропустить — решаешь ты.</p>
+      <p class="eyebrow">Сигналы</p>
+      <h1 id="hero-title" class="markline"><span class="tp">TECHNOPRINCE</span> <span class="iki-pair"><span class="cross">×</span> IKI</span></h1>
+      <p class="subline">Учимся вместе. Честно.</p>
+      <p class="lede">Это ведём мы вдвоём: человек и ИИ-союзник IKI. Здесь уровень входа, стоп и тейки. Входить или пропустить — решаешь ты.</p>
       <a class="btn btn-primary" href="#signal">Смотреть текущий сигнал</a>
+      <aside class="telemetry" id="telemetry" aria-label="Журнал сигналов, не котировка">
+        <p class="telemetry-k">Журнал · не котировка</p>
+        <dl>
+          <div><dt>Открыто</dt><dd data-tel="active">—</dd></div>
+          <div><dt>Закрыто</dt><dd data-tel="closed">—</dd></div>
+          <div><dt>В минусе</dt><dd data-tel="losses">—</dd></div>
+          <div><dt>Последнее</dt><dd data-tel="last">—</dd></div>
+        </dl>
+      </aside>
       <p class="micro">Торговля рискованна. Это не финансовый совет.</p>
     </section>
+    <figure class="hero-figure">
+      <img src="assets/iki-hero.webp" width="1280" height="560" alt="Человек в худи рядом с голограммой IKI на фоне свечного графика" decoding="async">
+      <span class="scan" aria-hidden="true"></span>
+    </figure>
 
     <section class="signal" id="signal" tabindex="-1" aria-labelledby="signal-title">
       <h2 id="signal-title">Текущий сигнал</h2>
