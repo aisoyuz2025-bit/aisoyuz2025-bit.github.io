@@ -1,20 +1,18 @@
-/* Faint rising chart behind the title, and a particle Optimus Gen 2.
-   The figure is a point cloud of that robot's front silhouette:
-   rounded helmet, horizontal visor left empty, shoulder caps,
-   segmented abdomen, slim arms and hands, thin separated legs.
-   No Tesla mark. */
+/* Faint rising chart behind the title, and a full-screen particle Optimus.
+   The figure keeps the reference proportions: tall, not stretched.
+   Particles drift across the whole viewport, then ease in one by one. */
 (function () {
-  var CYCLE = 14000;
+  var CYCLE = 36000;
+  var TRUE_ASPECT = 377 / 1065;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var mobile = window.matchMedia('(max-width: 720px)').matches;
   var chart = document.getElementById('hero-chart');
   var bot = document.getElementById('optimus');
   if (!chart && !bot) return;
 
-  function resize(canvas) {
-    var parent = canvas.parentElement;
-    var w = Math.max(1, parent.clientWidth);
-    var h = Math.max(1, parent.clientHeight);
+  function resize(canvas, full) {
+    var w = full ? Math.max(1, canvas.clientWidth || window.innerWidth) : Math.max(1, canvas.parentElement.clientWidth);
+    var h = full ? Math.max(1, canvas.clientHeight || window.innerHeight) : Math.max(1, canvas.parentElement.clientHeight);
     var dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -56,81 +54,141 @@
     ctx.stroke();
   }
 
-  var chartView = chart ? resize(chart) : null;
-  var botView = bot ? resize(bot) : null;
-  var aspect = 0.35;
+  var chartView = chart ? resize(chart, false) : null;
+  var botView = bot ? resize(bot, true) : null;
+  var aspect = TRUE_ASPECT;
   var parts = [];
+  var pool = [];
   var running = true;
   var raf = 0;
-  var seekPhase = null;
+  var seekU = null;
 
   function ease(t) {
-    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    return t * t * (3 - 2 * t);
   }
 
-  function phaseOf(now) {
-    if (seekPhase != null) return seekPhase;
-    if (reduce) return 0.5;
-    var u = (now % CYCLE) / CYCLE;
-    if (u < 0.46) return ease(u / 0.46) * 0.5;
-    if (u < 0.62) return 0.5;
-    return 0.5 + ease((u - 0.62) / 0.38) * 0.5;
+  function cycleU(now) {
+    if (seekU != null) return seekU;
+    if (reduce) return 0.53;
+    return (now % CYCLE) / CYCLE;
+  }
+
+  /* 0–0.09 drift, 0.09–0.42 gather, 0.42–0.64 hold, 0.64–0.97 disperse, then drift. */
+  function arrival(u, delay) {
+    var g0 = 0.09;
+    var g1 = 0.42;
+    var d0 = 0.64;
+    var d1 = 0.97;
+    if (u >= g1 && u < d0) return 1;
+    if (u >= g0 && u < g1) {
+      var start = g0 + delay * (g1 - g0) * 0.62;
+      return ease((u - start) / (g1 - start));
+    }
+    if (u >= d0 && u < d1) {
+      var leave = d0 + delay * (d1 - d0) * 0.5;
+      return 1 - ease((u - leave) / (d1 - leave));
+    }
+    return 0;
   }
 
   function layoutFigure(w, h) {
-    var figH = h * 0.8;
+    var bar = document.querySelector('.top');
+    var topInset = bar ? bar.getBoundingClientRect().height : 64;
+    var bottomInset = 10;
+    var avail = Math.max(1, h - topInset - bottomInset);
+    var figH = avail;
     var figW = figH * aspect;
-    if (figW > w * 0.96) {
-      figW = w * 0.96;
+    if (figW > w * 0.92) {
+      figW = w * 0.92;
       figH = figW / aspect;
     }
-    return { x: (w - figW) / 2, y: (h - figH) / 2, w: figW, h: figH };
+    return {
+      x: (w - figW) / 2,
+      y: topInset + (avail - figH) / 2,
+      w: figW,
+      h: figH
+    };
+  }
+
+  function flow(pt, now) {
+    var t = (now || 0) * 0.0001;
+    var x = pt.sx + Math.sin(t + pt.sy * 5.2 + pt.seed) * 0.04 + Math.sin(t * 0.55 + pt.seed) * 0.018;
+    var y = pt.sy + Math.cos(t * 0.8 + pt.sx * 4.6 + pt.seed) * 0.035 + Math.cos(t * 0.42 + pt.seed * 1.4) * 0.016;
+    x = x - Math.floor(x);
+    y = y - Math.floor(y);
+    if (x < 0) x += 1;
+    if (y < 0) y += 1;
+    return { x: x, y: y };
   }
 
   function drawBot(ctx, w, h, now) {
     ctx.clearRect(0, 0, w, h);
-    var p = reduce ? 0.5 : phaseOf(now);
-    var gather = p <= 0.5 ? p / 0.5 : 1 - (p - 0.5) / 0.5;
     if (!parts.length) return;
+    var u = cycleU(now || 0);
     var box = layoutFigure(w, h);
-    var held = gather > 0.995;
+    var held = u >= 0.42 && u < 0.64;
+    var breath = held ? 0.86 + 0.14 * (0.5 + 0.5 * Math.sin((now || 0) * 0.00055)) : 1;
+    var edgeAlpha = (mobile ? 0.34 : 0.46) * breath;
+    var fillAlpha = (mobile ? 0.1 : 0.14) * breath;
     ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(176, 244, 208, ' + edgeAlpha.toFixed(3) + ')';
+    var edgeSize = mobile ? 1.15 : 1.45;
+    var drewFill = false;
     for (var i = 0; i < parts.length; i++) {
       var pt = parts[i];
-      var x = held ? pt.tx : pt.sx + (pt.tx - pt.sx) * gather;
-      var y = held ? pt.ty : pt.sy + (pt.ty - pt.sy) * gather;
-      var px = box.x + x * box.w;
-      var py = box.y + y * box.h;
-      var edge = pt.b > 180;
-      var flick = 0.88 + 0.12 * Math.sin((now || 0) * 0.002 + i * 0.41);
-      if (edge) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = 'rgba(168, 255, 214, ' + (0.78 * flick).toFixed(3) + ')';
-        var s = mobile ? 1.15 : 1.5;
-        ctx.fillRect(px, py, s, s);
+      var a = reduce ? 1 : arrival(u, pt.delay);
+      var homeX = (box.x + pt.tx * box.w) / w;
+      var homeY = (box.y + pt.ty * box.h) / h;
+      var nx;
+      var ny;
+      if (a >= 0.999) {
+        nx = homeX;
+        ny = homeY;
+      } else if (a <= 0) {
+        var drift = flow(pt, now);
+        nx = drift.x;
+        ny = drift.y;
       } else {
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = 'rgba(150, 210, 176, ' + (0.18 * flick).toFixed(3) + ')';
+        var from = flow(pt, now);
+        nx = from.x + (homeX - from.x) * a;
+        ny = from.y + (homeY - from.y) * a;
+      }
+      var px = nx * w;
+      var py = ny * h;
+      if (pt.edge) {
+        if (drewFill) {
+          ctx.fillStyle = 'rgba(176, 244, 208, ' + edgeAlpha.toFixed(3) + ')';
+          drewFill = false;
+        }
+        ctx.fillRect(px, py, edgeSize, edgeSize);
+      } else {
+        ctx.fillStyle = 'rgba(150, 206, 176, ' + fillAlpha.toFixed(3) + ')';
+        drewFill = true;
         ctx.fillRect(px, py, 1, 1);
       }
     }
   }
 
   function frame(now) {
-    if (!running && seekPhase == null) return;
+    if (!running && seekU == null) return;
     if (chartView && chart && chart.offsetParent !== null) drawChart(chartView.ctx, chartView.w, chartView.h, now || 0);
     if (botView) drawBot(botView.ctx, botView.w, botView.h, now || 0);
     if (!reduce && running) raf = requestAnimationFrame(frame);
   }
 
   function onResize() {
+    var was = mobile;
     mobile = window.matchMedia('(max-width: 720px)').matches;
-    if (chart) chartView = resize(chart);
-    if (bot) botView = resize(bot);
+    if (chart) chartView = resize(chart, false);
+    if (bot) botView = resize(bot, true);
+    if (was !== mobile && pool.length) pickParts();
     if (reduce) frame(0);
   }
 
   window.addEventListener('resize', onResize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       running = false;
@@ -174,15 +232,15 @@
   });
 
   window.TPScene = {
-    seek: function (phase) {
-      seekPhase = phase;
+    seek: function (u) {
+      seekU = u;
       running = false;
       cancelAnimationFrame(raf);
       onResize();
       frame(0);
     },
     play: function () {
-      seekPhase = null;
+      seekU = null;
       if (!reduce) {
         running = true;
         raf = requestAnimationFrame(frame);
@@ -190,33 +248,53 @@
     }
   };
 
-  function arm(list, ratio) {
-    mobile = window.matchMedia('(max-width: 720px)').matches;
+  function hash(n) {
+    var x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function pickParts() {
+    var edgeCap = mobile ? 4800 : pool.length;
     var edges = [];
     var fill = [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i][2] > 180) edges.push(list[i]);
-      else fill.push(list[i]);
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i].edge) edges.push(pool[i]);
+      else fill.push(pool[i]);
     }
-    var chosen = edges;
-    if (mobile && fill.length > 700) {
-      var stride = fill.length / 700;
-      for (var j = 0; j < 700; j++) chosen.push(fill[Math.floor(j * stride)]);
+    var chosen = [];
+    if (edges.length > edgeCap) {
+      var step = edges.length / edgeCap;
+      for (var j = 0; j < edgeCap; j++) chosen.push(edges[Math.floor(j * step)]);
     } else {
-      chosen = edges.concat(fill);
+      chosen = edges.slice();
     }
-    aspect = ratio || 0.35;
-    parts = chosen.map(function (row) {
-      var ang = Math.random() * Math.PI * 2;
-      var rad = 0.18 + Math.random() * 0.9;
-      return {
+    var fillCap = mobile ? 220 : fill.length;
+    if (fill.length > fillCap) {
+      var stepF = fill.length / fillCap;
+      for (var k = 0; k < fillCap; k++) chosen.push(fill[Math.floor(k * stepF)]);
+    } else {
+      for (var n = 0; n < fill.length; n++) chosen.push(fill[n]);
+    }
+    parts = chosen;
+  }
+
+  function arm(list) {
+    mobile = window.matchMedia('(max-width: 720px)').matches;
+    aspect = TRUE_ASPECT;
+    pool = [];
+    for (var i = 0; i < list.length; i++) {
+      var row = list[i];
+      pool.push({
         tx: row[0] / 1000,
         ty: row[1] / 1000,
-        b: row[2],
-        sx: 0.5 + Math.cos(ang) * rad * 0.62,
-        sy: 0.5 + Math.sin(ang) * rad * 0.55
-      };
-    });
+        edge: row[2] > 180,
+        sx: hash(i * 2 + 1),
+        sy: hash(i * 2 + 2),
+        seed: hash(i * 3 + 4) * 6.28318,
+        delay: hash(i * 5 + 8)
+      });
+    }
+    pickParts();
     onResize();
     if (reduce) frame(0);
     else if (!raf) raf = requestAnimationFrame(frame);
@@ -226,7 +304,7 @@
   if (!reduce) raf = requestAnimationFrame(frame);
   if (bot) {
     fetch('optimus-points.json').then(function (res) { return res.json(); }).then(function (data) {
-      arm(data.p || [], data.a);
+      arm(data.p || []);
       window.TPScene.ready = true;
     }).catch(function () { window.TPScene.ready = false; });
   }

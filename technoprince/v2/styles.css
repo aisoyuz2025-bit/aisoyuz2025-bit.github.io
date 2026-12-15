@@ -115,6 +115,9 @@ button, summary { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 .top, main, .foot { position: relative; z-index: 1; }
+main h1, main h2, main h3, main p, main dd, main dt, main summary, main li, main label {
+  text-shadow: 0 0 2px #070b0a, 0 0 10px #070b0a, 0 1px 1px #070b0a;
+}
 
 .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 .narrow { width: min(760px, calc(100% - 40px)); }
@@ -188,7 +191,15 @@ h1.markline {
   font-size: clamp(18px, 2.4vw, 22px);
   letter-spacing: 0.04em;
 }
-h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); }
+h2 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  background: linear-gradient(90deg, rgba(7, 11, 10, 0.9), rgba(7, 11, 10, 0.55) 78%, rgba(7, 11, 10, 0));
+  border-radius: 12px;
+  padding: 6px 14px;
+  margin-left: -14px;
+  margin-right: -8px;
+}
 h3 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
 .lede, .section-lead {
   margin: 18px 0 0;
@@ -208,15 +219,26 @@ h3 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
   pointer-events: none;
 }
 .hero-copy { position: relative; z-index: 1; }
-.optimus {
+.hero-copy::before {
+  content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
+  z-index: -1;
+  left: -16px;
+  right: -16px;
+  top: -18px;
+  bottom: -14px;
+  border-radius: 22px;
+  background: rgba(7, 11, 10, 0.92);
+  box-shadow: 0 0 40px 18px rgba(7, 11, 10, 0.55);
+  pointer-events: none;
+}
+.optimus {
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: 520px;
-  z-index: 0;
-  opacity: 0.5;
+  height: 100vh;
+  height: 100dvh;
+  z-index: -1;
   pointer-events: none;
 }
 h2, .telemetry-k, .eyebrow, .step-id h3 {
@@ -618,24 +640,13 @@ details[open] .chev { transform: rotate(180deg); }
 
 @media (min-width: 960px) {
   .hero-layout {
-    grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
-    grid-template-areas: "copy art" "signal signal";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "signal";
     gap: 28px 48px;
     align-items: center;
     padding-top: 56px;
   }
   .hero { grid-area: copy; }
-  .optimus {
-    position: relative;
-    grid-area: art;
-    align-self: stretch;
-    left: auto;
-    right: auto;
-    top: auto;
-    height: 100%;
-    min-height: 640px;
-    opacity: 0.95;
-  }
   .signal { grid-area: signal; margin-top: 8px; }
   #signal-root.is-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .card { padding: 26px 24px 20px; }
