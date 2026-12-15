@@ -290,13 +290,13 @@
 
   function outcomeHtml(signal) {
     const view = resultView(signal);
-    const facts = [];
-    if (signal.exit != null) facts.push('Выход ' + formatPrice(signal.exit));
-    if (signal.pnlUsdt != null) facts.push(formatRecorded(signal.pnlUsdt, ' USDT'));
-    if (signal.marginPercent != null) facts.push(formatRecorded(signal.marginPercent, '% маржи, с комиссией'));
+    const parts = [view.label];
+    if (view.note) parts.push(view.note);
+    if (signal.exit != null) parts.push('Выход ' + formatPrice(signal.exit));
+    if (signal.pnlUsdt != null) parts.push(formatRecorded(signal.pnlUsdt, ' USDT'));
+    if (signal.marginPercent != null) parts.push(formatRecorded(signal.marginPercent, '% маржи с комиссией'));
     return '<section class="outcome"><p class="flow-k">Фактический итог</p><p class="result ' + view.cls + '">' +
-      esc(view.label) + (view.note ? '<small>' + esc(view.note) + '</small>' : '') +
-      (facts.length ? '<small>' + esc(facts.join(' · ')) + '</small>' : '') +
+      esc(parts.join(' · ')) +
       '</p><p class="hint">Цифры записаны по сделке. Это не прогноз и не обещание следующей.</p></section>';
   }
 
@@ -516,11 +516,60 @@
         animateWhenSeen(historyRoot);
       }
       if (signalLive) signalLive.textContent = liveText(signals);
+      paintTelemetry(signals);
+      decodeNumbers(signalRoot);
+      decodeNumbers(historyRoot);
     }).catch(() => {
       const msg = '<p class="empty-note">Не получилось прочитать signals.json. Проверьте файл и обновите страницу.</p>';
       if (signalRoot) signalRoot.innerHTML = msg;
       if (historyRoot) historyRoot.innerHTML = msg;
       if (signalLive) signalLive.textContent = 'Сигнал не загрузился.';
+    });
+  }
+
+  function journalReadout(signals) {
+    const stats = computeStats(signals);
+    const last = pickClosed(signals)[0];
+    let lastText = 'нет';
+    if (last) {
+      const when = formatUtc7(last.closedAt);
+      const pnl = last.pnlUsdt == null ? '' : ' · ' + formatRecorded(last.pnlUsdt, ' USDT');
+      lastText = (last.pair || 'сделка') + (when ? ' · ' + when : '') + pnl;
+    }
+    return {
+      active: String(pickActive(signals).length),
+      closed: String(stats.closed),
+      losses: String(stats.losses),
+      last: lastText
+    };
+  }
+
+  function paintTelemetry(signals) {
+    const box = document.getElementById('telemetry');
+    if (!box) return;
+    const data = journalReadout(signals);
+    Object.keys(data).forEach(key => {
+      const node = box.querySelector('[data-tel="' + key + '"]');
+      if (node) node.textContent = data[key];
+    });
+  }
+
+  function decodeNumbers(root) {
+    if (!root || prefersStill()) return;
+    root.querySelectorAll('.lvl-price, .stat b').forEach((el, index) => {
+      const finalText = el.textContent;
+      if (!/\d/.test(finalText)) return;
+      const delay = index * 28;
+      const duration = 460;
+      const begun = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - begun - delay) / duration);
+        if (t <= 0) { requestAnimationFrame(frame); return; }
+        if (t >= 1) { el.textContent = finalText; return; }
+        el.textContent = finalText.replace(/\d/g, digit => (Math.random() < t ? digit : String(Math.floor(Math.random() * 10))));
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     });
   }
 
@@ -638,6 +687,7 @@
     historyHtml,
     tradeExample,
     leverageNumber,
+    journalReadout,
     BINGX_LINK
   };
 });
