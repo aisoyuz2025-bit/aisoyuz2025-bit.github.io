@@ -114,7 +114,7 @@ button, summary { font: inherit; color: inherit; }
   letter-spacing: 0.42em;
   white-space: nowrap;
 }
-.top, main, .foot { position: relative; z-index: 1; }
+.top, main, .foot { position: relative; z-index: 2; }
 
 .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 .narrow { width: min(760px, calc(100% - 40px)); }
@@ -209,14 +209,12 @@ h3 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
 }
 .hero-copy { position: relative; z-index: 1; }
 .optimus {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
+  position: fixed;
+  inset: 0;
   width: 100%;
-  height: 520px;
+  height: 100vh;
+  height: 100dvh;
   z-index: 0;
-  opacity: 0.5;
   pointer-events: none;
 }
 h2, .telemetry-k, .eyebrow, .step-id h3 {
@@ -268,7 +266,7 @@ h2, .telemetry-k, .eyebrow, .step-id h3 {
   cursor: pointer;
 }
 .btn-primary {
-  color: var(--accent-ink);
+  color: #ffffff;
   background: var(--accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--shadow);
 }
@@ -618,24 +616,13 @@ details[open] .chev { transform: rotate(180deg); }
 
 @media (min-width: 960px) {
   .hero-layout {
-    grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
-    grid-template-areas: "copy art" "signal signal";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "signal";
     gap: 28px 48px;
     align-items: center;
     padding-top: 56px;
   }
   .hero { grid-area: copy; }
-  .optimus {
-    position: relative;
-    grid-area: art;
-    align-self: stretch;
-    left: auto;
-    right: auto;
-    top: auto;
-    height: 100%;
-    min-height: 640px;
-    opacity: 0.95;
-  }
   .signal { grid-area: signal; margin-top: 8px; }
   #signal-root.is-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .card { padding: 26px 24px 20px; }
@@ -676,8 +663,8 @@ details[open] .chev { transform: rotate(180deg); }
   .signal { animation-delay: 0.06s; }
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(8px); }
+  to { transform: none; }
 }
 @keyframes drift {
   from { transform: translate3d(0, 0, 0); }
