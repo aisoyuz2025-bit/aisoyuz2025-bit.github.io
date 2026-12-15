@@ -16,18 +16,23 @@
     'void main(){',
     '  vec2 p = gl_FragCoord.xy / uRes.xy;',
     '  float y = p.y;',
-    '  float t = uTime * 0.09;',
+    '  float t = uTime * 0.07;',
     '  float u = p.x;',
-    '  float w1 = sin(y * 34.0 + u * 1.6 + t);',
-    '  float w2 = sin(y * 56.0 - u * 0.9 - t * 0.65);',
-    '  float w3 = sin(y * 22.0 + u * 2.3 + t * 0.4);',
-    '  float c1 = smoothstep(0.972, 0.998, w1);',
-    '  float c2 = smoothstep(0.978, 0.999, w2);',
-    '  float c3 = smoothstep(0.975, 0.998, w3);',
-    '  float form = clamp(w1 * 0.35 + 0.35, 0.0, 1.0);',
-    '  vec3 col = mix(vec3(0.012, 0.013, 0.02), vec3(0.055, 0.058, 0.068), form);',
-    '  col += vec3(0.72, 0.76, 0.81) * (c1 * 0.85 + c2 * 0.55 + c3 * 0.32);',
-    '  float mask = 1.0 - smoothstep(0.34, 0.46, y);',
+    '  float band = y / 0.42;',
+    '  vec3 col = vec3(0.016, 0.017, 0.024);',
+    '  for (int i = 0; i < 4; i++) {',
+    '    float fi = float(i);',
+    '    float crest = 0.12 + fi * 0.2 + sin(u * (6.5 + fi * 1.3) + t * (0.28 + fi * 0.06) + fi * 1.4) * 0.07;',
+    '    float d = band - crest;',
+    '    float face = smoothstep(-0.2, -0.015, d) * smoothstep(0.05, -0.01, d);',
+    '    float rim = exp(-pow((d + 0.008) * 14.0, 2.0));',
+    '    vec3 shade = mix(vec3(0.02, 0.021, 0.028), vec3(0.165, 0.180, 0.208), face);',
+    '    shade += vec3(0.22, 0.235, 0.26) * rim * 0.42;',
+    '    float cover = smoothstep(0.22, 0.02, abs(d + 0.05));',
+    '    col = mix(col, shade, cover);',
+    '  }',
+    '  col = min(col, vec3(0.353, 0.380, 0.420));',
+    '  float mask = 1.0 - smoothstep(0.34, 0.44, y);',
     '  vec3 base = vec3(0.039, 0.043, 0.063);',
     '  gl_FragColor = vec4(mix(base, col, mask), 1.0);',
     '}'
@@ -107,21 +112,23 @@
     ctx.setTransform(waveSize.dpr, 0, 0, waveSize.dpr, 0, 0);
     ctx.fillStyle = '#0A0B10';
     ctx.fillRect(0, 0, w, h);
-    var base = h * 0.62;
-    ctx.lineWidth = 1.25;
-    for (var i = 0; i < 7; i++) {
-      var y0 = base + i * (h * 0.055);
+    for (var i = 0; i < 4; i++) {
+      var y0 = h * (0.58 + i * 0.09);
+      var grd = ctx.createLinearGradient(0, y0 - 36, 0, y0 + 28);
+      grd.addColorStop(0, 'rgba(10, 11, 16, 0)');
+      grd.addColorStop(0.45, 'rgba(42, 46, 53, 0.55)');
+      grd.addColorStop(0.62, 'rgba(90, 97, 107, 0.28)');
+      grd.addColorStop(1, 'rgba(8, 9, 12, 0.9)');
+      ctx.fillStyle = grd;
       ctx.beginPath();
-      for (var x = 0; x <= w; x += 8) {
-        var y = y0
-          + Math.sin(x * 0.008 + time * 0.00013 + i) * (10 + i * 2)
-          + Math.sin(x * 0.017 - time * 0.00008 + i * 0.6) * 6;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      ctx.moveTo(0, h);
+      for (var x = 0; x <= w; x += 12) {
+        var y = y0 + Math.sin(x * 0.006 + time * 0.00008 + i) * 16;
+        ctx.lineTo(x, y);
       }
-      var a = 0.05 + (i / 7) * 0.12;
-      ctx.strokeStyle = 'rgba(196, 200, 210, ' + a.toFixed(3) + ')';
-      ctx.stroke();
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
     }
   }
 
