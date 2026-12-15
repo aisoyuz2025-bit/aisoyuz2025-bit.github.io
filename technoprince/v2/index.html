@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#071410">
+<meta name="theme-color" content="#0b0c0e">
 <meta name="color-scheme" content="dark">
 <title>TECHNOPRINCE — сигналы с лимитом, стопом и тейками</title>
 <meta name="description" content="TECHNOPRINCE: крипто-сигналы с лимитным входом, стопом и тейками. Текущий сетап, история закрытых сделок и как получить доступ. Не финансовый совет.">
@@ -18,16 +18,6 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="aurora" aria-hidden="true">
-  <span class="blob b1"></span>
-  <span class="blob b2"></span>
-  <span class="blob b3"></span>
-  <div class="mesh"></div>
-  <span class="spark s1"></span>
-  <span class="spark s2"></span>
-  <span class="spark s3"></span>
-  <span class="spark s4"></span>
-</div>
 <a class="skip" href="#signal">К текущему сигналу</a>
 
 <header class="top">
@@ -47,42 +37,6 @@
 <main id="top">
   <div class="wrap hero-layout">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-visual" aria-hidden="true">
-        <svg class="orbit-art" viewBox="0 0 280 280">
-          <defs>
-            <linearGradient id="tpMint" x1="36" y1="24" x2="250" y2="250" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#f4fff9"/>
-              <stop offset="0.45" stop-color="#8ef0c8"/>
-              <stop offset="1" stop-color="#1c7a62"/>
-            </linearGradient>
-            <radialGradient id="tpCore" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(140 146) scale(34)">
-              <stop stop-color="#f3cf68" stop-opacity="0.85"/>
-              <stop offset="1" stop-color="#f3cf68" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <circle cx="140" cy="146" r="34" fill="url(#tpCore)"/>
-          <g class="spin-a">
-            <ellipse cx="140" cy="146" rx="116" ry="42" stroke="url(#tpMint)" stroke-width="1.15" opacity="0.85" transform="rotate(-24 140 146)"/>
-            <circle cx="252" cy="124" r="2.6" fill="#e7fff6"/>
-          </g>
-          <g class="spin-b">
-            <ellipse cx="140" cy="146" rx="70" ry="116" stroke="rgba(170,255,220,0.4)" stroke-width="1" transform="rotate(28 140 146)"/>
-            <circle cx="78" cy="48" r="2.2" fill="#b8ffe4"/>
-          </g>
-          <circle cx="140" cy="146" r="62" stroke="rgba(180,255,225,0.28)" stroke-dasharray="2 9"/>
-          <circle cx="90" cy="118" r="17" stroke="url(#tpMint)" stroke-width="1.6"/>
-          <path d="M64 178c10-26 22-40 44-40 16 6 26 22 28 42" stroke="url(#tpMint)" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M198 102l18 10v20l-18 10-18-10v-20z" stroke="#d8fff0" stroke-width="1.5" fill="rgba(120,230,190,0.1)"/>
-          <path d="M198 114l8 4.5v9l-8 4.5-8-4.5v-9z" stroke="#f4fff9" stroke-width="1"/>
-          <path d="M106 128c14-14 22-10 34 8" stroke="#f3cf68" stroke-width="1.4" stroke-linecap="round"/>
-          <path d="M176 124c-10-8-20-2-28 14" stroke="#9dffdf" stroke-width="1.25" stroke-linecap="round"/>
-          <circle cx="140" cy="146" r="8.5" stroke="rgba(243,207,104,0.55)"/>
-          <circle cx="140" cy="146" r="4" fill="#f3cf68"/>
-          <circle cx="48" cy="150" r="1.7" fill="#9dffdf"/>
-          <circle cx="230" cy="186" r="1.7" fill="#9dffdf"/>
-          <path d="M48 150l42-16M198 132l32 54" stroke="rgba(160,255,220,0.35)" stroke-width="1"/>
-        </svg>
-      </div>
       <p class="eyebrow">The Crypto Tech Prince</p>
       <h1 id="hero-title">Сигналы с лимитом, стопом и тейками.</h1>
       <p class="lede">TECHNOPRINCE публикует уровень входа, стоп и тейки. Входить или пропустить — решаешь ты.</p>
@@ -92,6 +46,7 @@
 
     <section class="signal" id="signal" tabindex="-1" aria-labelledby="signal-title">
       <h2 id="signal-title">Текущий сигнал</h2>
+      <p class="section-lead">Уровни, затем пример на твоей марже, затем кнопка на биржу.</p>
       <p id="signal-live" class="sr-only" aria-live="polite"></p>
       <div id="signal-root">
         <p class="pending">Загружаем сигнал…</p>
@@ -115,49 +70,107 @@
   <section class="block reveal" id="join" tabindex="-1" aria-labelledby="join-title">
     <div class="wrap narrow">
       <h2 id="join-title">Как получить доступ</h2>
-      <p class="section-lead">Три шага. Закрытый VIP открывается только в личных сообщениях.</p>
+      <p class="section-lead">Три шага. Закрытый VIP открывается только в личных сообщениях. Оплата — в шаге 3.</p>
 
-      <ol class="steps">
-        <li>
-          <span class="num" aria-hidden="true">1</span>
-          <div>
-            <h3>Зарегистрируйся с кодом</h3>
-            <p>Основной вариант — BingX. Код вводишь сам при регистрации, отдельной ссылки-приглашения здесь нет.</p>
-            <div class="code">
-              <span class="code-k">BingX</span>
-              <code id="code-bingx" translate="no">NK5IC2</code>
-              <button type="button" class="copy" data-copy="NK5IC2">Копировать</button>
+      <article class="step">
+        <div class="step-face">
+          <div class="step-id"><span class="num">1</span><h3>Зарегистрироваться на BingX</h3></div>
+          <a class="btn btn-primary" href="https://bingxdao.com/invite/NK5IC2" target="_blank" rel="noopener noreferrer">Зарегистрироваться на BingX<span class="sr-only"> (откроется в новой вкладке)</span></a>
+          <div class="code">
+            <span class="code-k">BingX</span>
+            <code id="code-bingx" translate="no">NK5IC2</code>
+            <button type="button" class="copy" data-copy="NK5IC2">Копировать</button>
+          </div>
+          <p class="one">Введи этот код в поле Invitation code при регистрации.</p>
+        </div>
+        <details id="bingx-steps">
+          <summary>По шагам <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="panel"><div class="panel-in">
+            <ol>
+              <li>Открой страницу регистрации BingX.</li>
+              <li>Создай аккаунт по почте или телефону.</li>
+              <li>Вставь код NK5IC2 в поле Invitation code.</li>
+              <li>Подтверди почту или телефон.</li>
+              <li>UID смотри в профиле: Профиль → UID.</li>
+            </ol>
+            <p class="fine">Код пригласительный: биржа может отчислять автору часть своей комиссии. Для тебя тариф биржи от этого не меняется.</p>
+          </div></div>
+        </details>
+      </article>
+
+      <article class="step step-alt">
+        <div class="step-face">
+          <div class="step-id"><span class="num num-alt">+</span><h3>Или на Bybit</h3></div>
+          <a class="btn btn-primary" href="https://partner.bybit.com/b/PULSECRYPTO" target="_blank" rel="noopener noreferrer">Зарегистрироваться на Bybit<span class="sr-only"> (откроется в новой вкладке)</span></a>
+          <div class="code">
+            <span class="code-k">Bybit</span>
+            <code id="code-bybit" translate="no">PULSECRYPTO</code>
+            <button type="button" class="copy" data-copy="PULSECRYPTO">Копировать</button>
+          </div>
+          <p class="one">Введи этот код в поле реферального кода при регистрации.</p>
+        </div>
+        <details id="bybit-steps">
+          <summary>По шагам <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="panel"><div class="panel-in">
+            <ol>
+              <li>Открой страницу регистрации Bybit.</li>
+              <li>Создай аккаунт по почте или телефону.</li>
+              <li>Вставь код PULSECRYPTO в поле реферального кода.</li>
+              <li>Подтверди почту или телефон.</li>
+              <li>UID смотри в профиле биржи.</li>
+            </ol>
+          </div></div>
+        </details>
+      </article>
+
+      <article class="step">
+        <div class="step-face">
+          <div class="step-id"><span class="num">2</span><h3>Бесплатный VIP</h3></div>
+          <a class="btn btn-primary" href="https://t.me/The_Crypto_Tech_Prince" target="_blank" rel="noopener noreferrer">Написать в Telegram<span class="sr-only"> (откроется в новой вкладке)</span></a>
+          <p class="one">Пополни и держи от $100 на счёте с кодом, затем пришли UID в личку.</p>
+        </div>
+        <details id="free-steps">
+          <summary>Как пополнить и где UID <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="panel"><div class="panel-in">
+            <ol>
+              <li>Счёт должен быть зарегистрирован с кодом из шага 1.</li>
+              <li>Пополни его и держи на нём от $100. Деньги остаются у тебя на бирже.</li>
+              <li>Мы ничего не берём с депозита: биржа делится своей комиссией.</li>
+              <li>UID — номер аккаунта. На бирже: Профиль → UID.</li>
+              <li>Пришли UID в личные сообщения @The_Crypto_Tech_Prince.</li>
+            </ol>
+          </div></div>
+        </details>
+      </article>
+
+      <article class="step">
+        <div class="step-face">
+          <div class="step-id"><span class="num">3</span><h3>Платный VIP</h3></div>
+          <p class="prices"><span>$36 <small>в месяц</small></span><span>$400 <small>навсегда (Lifetime)</small></span></p>
+          <a class="btn btn-primary" href="https://t.me/The_Crypto_Tech_Prince" target="_blank" rel="noopener noreferrer">Отправить скрин оплаты<span class="sr-only"> (откроется в новой вкладке)</span></a>
+          <p class="one">Пришли скриншот или хеш оплаты @The_Crypto_Tech_Prince. Ссылки на закрытый чат здесь нет.</p>
+        </div>
+        <details id="pay-steps">
+          <summary>Адреса и сети <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="panel"><div class="panel-in">
+            <p class="prices prices-in"><span>$36 <small>в месяц</small></span><span>$400 <small>навсегда (Lifetime)</small></span></p>
+            <div class="pay">
+              <div class="pay-h"><span>USDT · TRC20 (Tron)</span><button type="button" class="copy" data-copy="TXWWi322Z5Ghs6NXdBLwhbmbYw7z12coQ3">Копировать</button></div>
+              <code translate="no">TXWWi322Z5Ghs6NXdBLwhbmbYw7z12coQ3</code>
             </div>
-            <p class="exchange-link"><a href="https://bingx.com/" target="_blank" rel="noopener noreferrer">Сайт BingX<span class="sr-only"> (откроется в новой вкладке)</span></a></p>
-
-            <p class="or">Если удобнее Bybit — тот же шаг, другой код.</p>
-            <div class="code">
-              <span class="code-k">Bybit</span>
-              <code id="code-bybit" translate="no">PULSECRYPTO</code>
-              <button type="button" class="copy" data-copy="PULSECRYPTO">Копировать</button>
+            <div class="pay">
+              <div class="pay-h"><span>USDT · BEP20 (BNB Chain)</span><button type="button" class="copy" data-copy="0xcf738b46e3308f64c9b481ca968be03164e9b5bf">Копировать</button></div>
+              <code translate="no">0xcf738b46e3308f64c9b481ca968be03164e9b5bf</code>
             </div>
-            <p class="exchange-link"><a href="https://www.bybit.com/" target="_blank" rel="noopener noreferrer">Сайт Bybit<span class="sr-only"> (откроется в новой вкладке)</span></a></p>
-            <p class="fine">Код пригласительный: биржа может отчислять автору часть своей комиссии. Для тебя тариф биржи от этого не меняется, деньги остаются на твоём счёте.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" aria-hidden="true">2</span>
-          <div>
-            <h3>Бесплатный VIP</h3>
-            <p>Пополни счёт, зарегистрированный с кодом, и держи на нём от $100. Потом пришли UID — номер аккаунта в профиле биржи — в личные сообщения.</p>
-          </div>
-        </li>
-        <li>
-          <span class="num" aria-hidden="true">3</span>
-          <div>
-            <h3>Или платный VIP</h3>
-            <p>$36 в месяц или $400 один раз, навсегда. Оплата тем же сообщением в личку. Ссылки на закрытый чат на этой странице нет.</p>
-          </div>
-        </li>
-      </ol>
-
-      <a class="btn btn-primary btn-block" href="https://t.me/The_Crypto_Tech_Prince" target="_blank" rel="noopener noreferrer">Написать в Telegram<span class="sr-only"> (откроется в новой вкладке)</span></a>
-      <p class="fine center">Чат с @The_Crypto_Tech_Prince. Сюда же — UID для бесплатного входа или вопрос по оплате.</p>
+            <div class="pay">
+              <div class="pay-h"><span>USDC · ERC20 (Ethereum)</span><button type="button" class="copy" data-copy="0xcf738b46e3308f64c9b481ca968be03164e9b5bf">Копировать</button></div>
+              <code translate="no">0xcf738b46e3308f64c9b481ca968be03164e9b5bf</code>
+            </div>
+            <p class="fine">Отправляй строго в выбранной сети. После оплаты пришли скрин или хеш транзакции.</p>
+            <a class="btn btn-primary btn-block" href="https://t.me/The_Crypto_Tech_Prince" target="_blank" rel="noopener noreferrer">Отправить скрин оплаты<span class="sr-only"> (откроется в новой вкладке)</span></a>
+          </div></div>
+        </details>
+      </article>
 
       <div class="channel">
         <p><strong>Открытый канал.</strong> Бесплатный разбор, без доступа в VIP.</p>

@@ -228,6 +228,125 @@
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  const FEE_PER_SIDE = 0.0005;
+  const BINGX_LINK = 'https://bingxdao.com/invite/NK5IC2';
+
+  function leverageNumber(v) {
+    const m = String(v ?? '').match(/(\d+(?:[.,]\d+)?)\s*[xх×]/i);
+    if (m) return parseFloat(m[1].replace(',', '.'));
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  function tradeExample(signal, margin) {
+    const leverage = leverageNumber(signal.leverage) || 1;
+    const entry = signal.entry;
+    const notional = margin * leverage;
+    function leg(price, portion) {
+      if (entry == null || price == null || !(portion > 0)) return null;
+      const move = signal.direction === 'SHORT' ? (entry - price) / entry : (price - entry) / entry;
+      const part = notional * portion;
+      const gross = part * move;
+      const fees = part * FEE_PER_SIDE * 2;
+      return { gross, fees, net: gross - fees, portion };
+    }
+    const tps = signal.takeProfits.map(tp => {
+      const portion = tp.closePercent == null
+        ? 1 / Math.max(1, signal.takeProfits.length)
+        : tp.closePercent / 100;
+      const row = leg(tp.price, portion);
+      return row && Object.assign(row, { index: tp.index, price: tp.price, closePercent: tp.closePercent });
+    }).filter(Boolean);
+    return {
+      leverage,
+      notional,
+      feeRate: FEE_PER_SIDE,
+      stop: leg(signal.stop, 1),
+      tps,
+      bothNet: tps.reduce((sum, tp) => sum + tp.net, 0),
+      bothFees: tps.reduce((sum, tp) => sum + tp.fees, 0)
+    };
+  }
+
+  function formatSigned(n) {
+    const abs = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (n < 0) return '−$' + abs + ' · убыток';
+    if (n > 0) return '+$' + abs;
+    return '$' + abs;
+  }
+
+  function formatUsd(n) {
+    return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  function outcomeHtml(signal) {
+    const view = resultView(signal);
+    return '<section class="outcome"><p class="flow-k">2 · Фактический итог</p><p class="result ' + view.cls + '">' +
+      esc(view.label) + (view.note ? '<small>' + esc(view.note) + '</small>' : '') +
+      '</p><p class="hint">Это записанный результат закрытой сделки, не прогноз.</p></section>';
+  }
+
+  function calcBlock(signal) {
+    const preface = signal.status === 'waiting' ? '<p class="hint">Если лимитка исполнится по этим ценам.</p>' : '';
+    return '<section class="calc" data-calc="' + esc(signal.id) + '"><p class="flow-k">2 · На твоей марже</p>' + preface +
+      '<label class="slider"><span>Маржа <output data-margin>100</output> $</span>' +
+      '<input type="range" min="10" max="1000" step="10" value="100" aria-label="Маржа на сделку в долларах"></label>' +
+      '<div data-out></div>' +
+      '<p class="fine">Пример расчёта, не обещание. Комиссия заложена примерно 0,05% на вход и 0,05% на выход.</p></section>';
+  }
+
+  function tradeBlock(signal) {
+    const perp = esc(String(signal.pair || 'пару').replace('/', '-'));
+    return '<section class="act"><p class="flow-k">3 · Если берёшь сделку</p>' +
+      '<a class="btn btn-primary btn-block" href="' + BINGX_LINK + '" target="_blank" rel="noopener noreferrer">Открыть эту сделку на BingX<span class="sr-only"> (откроется в новой вкладке)</span></a>' +
+      '<p class="fine">Новым: регистрация по этой ссылке и код NK5IC2 в поле Invitation code. Уже есть аккаунт: открой бессрочный ' + perp + ' и поставь лимитку по уровням выше.</p></section>';
+  }
+
+  function paintCalc(box, signal, margin) {
+    const ex = tradeExample(signal, margin);
+    const marginOut = box.querySelector('[data-margin]');
+    const out = box.querySelector('[data-out]');
+    if (marginOut) marginOut.textContent = String(margin);
+    if (!out) return;
+    const rows = [['Позиция', formatUsd(ex.notional) + ' · ' + ex.leverage + '×', null]];
+    if (ex.stop) rows.push(['Стоп, вся позиция', formatSigned(ex.stop.net), ex.stop.net]);
+    ex.tps.forEach(tp => {
+      const name = 'Тейк ' + tp.index + (tp.closePercent != null ? ' · закрыть ' + tp.closePercent + '%' : '');
+      rows.push([name, formatSigned(tp.net), tp.net]);
+    });
+    if (ex.tps.length > 1) rows.push(['Все указанные тейки', formatSigned(ex.bothNet), ex.bothNet]);
+    out.innerHTML = '<dl class="calc-rows">' + rows.map(row => {
+      const cls = row[2] == null ? '' : row[2] < 0 ? 'is-loss' : row[2] > 0 ? 'is-gain' : '';
+      return '<div><dt>' + esc(row[0]) + '</dt><dd class="' + cls + '">' + esc(row[1]) + '</dd></div>';
+    }).join('') + '</dl>';
+  }
+
+  function bindCalcs(root, signals) {
+    if (!root) return;
+    const byId = new Map();
+    signals.forEach(signal => { if (!byId.has(signal.id)) byId.set(signal.id, signal); });
+    root.querySelectorAll('[data-calc]').forEach(box => {
+      const signal = byId.get(box.getAttribute('data-calc'));
+      const input = box.querySelector('input[type="range"]');
+      if (!signal || !input) return;
+      const paint = () => paintCalc(box, signal, Number(input.value));
+      paint();
+      input.addEventListener('input', paint);
+    });
+  }
+
+  function bindSpotlight() {
+    if (typeof window === 'undefined' || prefersStill()) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    document.addEventListener('pointermove', event => {
+      const el = event.target.closest('.btn-primary, .card, .step');
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
+      el.style.setProperty('--my', (event.clientY - rect.top) + 'px');
+    });
+  }
+
   function rulesHtml() {
     return '<ul class="rules" aria-label="Правила сигнала">' + RULES.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>';
   }
@@ -257,10 +376,12 @@
     const st = statusView(signal);
     const dirCls = signal.direction === 'SHORT' ? 'dir-short' : 'dir-long';
     const lev = formatLeverage(signal.leverage);
-    const result = mode === 'history' ? resultView(signal) : null;
     const copy = mode === 'current'
       ? '<button type="button" class="btn btn-copy" data-copy-signal="' + esc(signal.id) + '">Скопировать уровни</button>'
       : '';
+    const after = signal.status === 'closed'
+      ? outcomeHtml(signal)
+      : (mode === 'current' ? calcBlock(signal) + tradeBlock(signal) : '');
     const motion = mode === 'history' ? ' rise-child" style="--i:' + (Number(index) || 0) + '"' : '"';
     return '<article class="card' + motion + '>' +
       '<div class="card-top"><span class="pill ' + st.cls + '">' +
@@ -269,12 +390,12 @@
       '<div class="pair-row"><h3 class="pair">' + esc(signal.pair) + '</h3>' +
         '<span class="pill ' + dirCls + '">' + esc(directionLabel(signal.direction)) + '</span></div>' +
       (lev ? '<p class="lev">' + esc(lev) + '</p>' : '') +
-      (result ? '<p class="result ' + result.cls + '">' + esc(result.label) + (result.note ? '<small>' + esc(result.note) + '</small>' : '') + '</p>' : '') +
       ladderHtml(signal) +
       (signal.reasoning ? '<div class="why"><span>Почему так</span><p>' + esc(signal.reasoning) + '</p></div>' : '') +
       rulesHtml() +
       timesHtml(signal) +
       copy +
+      after +
       '</article>';
   }
 
@@ -337,6 +458,7 @@
     }
     booted = true;
     revealOnScroll();
+    bindSpotlight();
     const signalRoot = document.getElementById('signal-root');
     const historyRoot = document.getElementById('history-root');
     const signalLive = document.getElementById('signal-live');
@@ -366,8 +488,15 @@
     loadSignals().then(signals => {
       copies.clear();
       pickActive(signals).concat(pickOther(signals)).forEach(s => copies.set(s.id, signalText(s)));
-      if (signalTitle) signalTitle.textContent = pickActive(signals).length > 1 ? 'Текущие сигналы' : 'Текущий сигнал';
-      if (signalRoot) signalRoot.innerHTML = currentHtml(signals);
+      const shown = pickActive(signals).concat(pickOther(signals));
+      if (signalTitle) signalTitle.textContent = shown.length > 1 ? 'Текущие сигналы' : 'Текущий сигнал';
+      const layout = document.querySelector('.hero-layout');
+      if (layout) layout.classList.toggle('is-multi', shown.length > 1);
+      if (signalRoot) {
+        signalRoot.classList.toggle('is-multi', shown.length > 1);
+        signalRoot.innerHTML = currentHtml(signals);
+        bindCalcs(signalRoot, shown);
+      }
       if (historyRoot) {
         historyRoot.innerHTML = historyHtml(signals);
         animateWhenSeen(historyRoot);
@@ -492,6 +621,9 @@
     signalText,
     ladder,
     currentHtml,
-    historyHtml
+    historyHtml,
+    tradeExample,
+    leverageNumber,
+    BINGX_LINK
   };
 });

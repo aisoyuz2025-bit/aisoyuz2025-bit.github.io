@@ -70,6 +70,9 @@ t('карточка текущего сигнала показывает уро�
   assert.ok(html.includes('не размер прибыли'));
   assert.ok(html.includes('17:25 UTC+7'));
   assert.ok(html.includes('Скопировать уровни'));
+  assert.ok(html.includes('Пример расчёта, не обещание'));
+  assert.ok(html.includes('Открыть эту сделку на BingX'));
+  assert.ok(html.includes('https://bingxdao.com/invite/NK5IC2'));
   const rows = TP.ladder(seed[0]).map(r => r.role);
   assert.deepStrictEqual(rows, ['stop', 'entry', 'tp', 'tp']);
 });
@@ -118,21 +121,61 @@ t('лестница лонга идёт сверху вниз по цене', ()
   assert.deepStrictEqual(TP.ladder(s).map(r => r.price), [120, 110, 100, 95]);
 });
 
-t('на странице нет партнёрской ссылки BingX и закрытого VIP-инвайта', () => {
+t('ссылки и адреса оплаты совпадают со старой страницей, закрытого инвайта нет', () => {
   const dir = path.join(__dirname, '../technoprince/v2');
+  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const json = fs.readFileSync(path.join(dir, 'signals.json'), 'utf8');
   for (const file of fs.readdirSync(dir)) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    assert.ok(!/bingxdao/i.test(text), file + ' содержит bingxdao');
     assert.ok(!/t\.me\/\+NZG/i.test(text), file + ' содержит закрытый инвайт');
     assert.ok(!/\+NZG/i.test(text), file);
   }
-  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   assert.ok(html.includes('NK5IC2'));
   assert.ok(html.includes('PULSECRYPTO'));
+  assert.ok(html.includes('https://bingxdao.com/invite/NK5IC2'));
+  assert.ok(html.includes('https://partner.bybit.com/b/PULSECRYPTO'));
   assert.ok(html.includes('https://t.me/The_Crypto_Tech_Prince'));
   assert.ok(html.includes('https://t.me/+OuZDsoYFso5mYzAy'));
-  assert.ok(html.includes('https://bingx.com/'));
-  assert.ok(!html.includes('partner.bybit.com'));
+  assert.ok(html.includes('TXWWi322Z5Ghs6NXdBLwhbmbYw7z12coQ3'));
+  assert.ok(html.includes('0xcf738b46e3308f64c9b481ca968be03164e9b5bf'));
+  assert.ok(html.includes('USDT · TRC20 (Tron)'));
+  assert.ok(html.includes('USDT · BEP20 (BNB Chain)'));
+  assert.ok(html.includes('USDC · ERC20 (Ethereum)'));
+  assert.ok(html.includes('$36'));
+  assert.ok(html.includes('$400'));
+  assert.strictEqual((json.match(/"id":/g) || []).length, 1);
+});
+
+t('пример на марже считает стоп и каждый тейк, с примерной комиссией', () => {
+  const ex = TP.tradeExample(seed[0], 100);
+  assert.strictEqual(ex.leverage, 5);
+  assert.strictEqual(ex.notional, 500);
+  assert.ok(ex.stop.net < 0);
+  assert.strictEqual(ex.tps.length, 2);
+  assert.ok(ex.tps[0].net > 0 && ex.tps[1].net > 0);
+  const expectedStop = 500 * (45300 - 45850) / 45300 - 500 * 0.001;
+  assert.ok(Math.abs(ex.stop.net - expectedStop) < 1e-9);
+  assert.ok(Math.abs(ex.bothNet - (ex.tps[0].net + ex.tps[1].net)) < 1e-9);
+  const twice = TP.tradeExample(seed[0], 200);
+  assert.ok(Math.abs(twice.stop.net - ex.stop.net * 2) < 1e-9);
+});
+
+t('несколько активных сигналов дают отдельную карточку каждому, закрытый показывает итог', () => {
+  const extra = [
+    seed[0],
+    TP.normalizeSignal({ id: '2', pair: 'ETH/USDT', direction: 'LONG', entry: 2000, stop: 1900, takeProfits: [{ price: 2200, closePercent: 100 }], leverage: '3x isolated', status: 'waiting' }),
+    TP.normalizeSignal({ id: '3', pair: 'SOL/USDT', direction: 'SHORT', entry: 140, stop: 148, takeProfits: [{ price: 120, closePercent: 100 }], leverage: '5x isolated', status: 'in_position' }),
+    TP.normalizeSignal({ id: '4', pair: 'XRP/USDT', direction: 'LONG', entry: 0.5, stop: 0.45, takeProfits: [{ price: 0.6, closePercent: 100 }], leverage: '2x isolated', status: 'closed', result: 'loss', resultNote: 'Стоп' })
+  ];
+  const html = TP.currentHtml(extra);
+  assert.strictEqual(TP.pickActive(extra).length, 3);
+  assert.strictEqual((html.match(/Открыть эту сделку на BingX/g) || []).length, 3);
+  assert.strictEqual((html.match(/data-calc="/g) || []).length, 3);
+  assert.ok(!html.includes('XRP/USDT'));
+  const history = TP.historyHtml(extra);
+  assert.ok(history.includes('Фактический итог'));
+  assert.ok(history.includes('Минус'));
+  assert.ok(history.includes('Стоп'));
 });
 
 console.log(passed + ' tests passed');
