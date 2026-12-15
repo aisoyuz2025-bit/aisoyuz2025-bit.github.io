@@ -1,5 +1,5 @@
-/* Soft full-screen light behind the page, and a faint chart behind the title.
-   The field is a slow iridescent plate texture: no particles, no hard lines. */
+/* Soft armor field, a few faint logo outlines, and slow chart traces.
+   Everything stays dim so the page text remains solid. */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var mobile = window.matchMedia('(max-width: 720px)').matches;
@@ -146,6 +146,164 @@
     sheen.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, w, h);
+    drawMarks(ctx, w, h, time);
+    drawTraces(ctx, w, h, time);
+  }
+
+  function strokeGlow(ctx, color, alpha, width) {
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(' + color + ', ' + (alpha * 0.35).toFixed(3) + ')';
+    ctx.lineWidth = width + 2.2;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(' + color + ', ' + alpha.toFixed(3) + ')';
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  function markBtc(ctx, s) {
+    ctx.beginPath();
+    ctx.arc(0, 0, s, 0, Math.PI * 2);
+    ctx.moveTo(-s * 0.12, -s * 0.55);
+    ctx.lineTo(-s * 0.12, s * 0.55);
+    ctx.moveTo(-s * 0.28, -s * 0.34);
+    ctx.lineTo(s * 0.05, -s * 0.34);
+    ctx.arc(s * 0.05, -s * 0.16, s * 0.18, -Math.PI / 2, Math.PI / 2);
+    ctx.lineTo(-s * 0.28, s * 0.02);
+    ctx.moveTo(-s * 0.28, s * 0.02);
+    ctx.lineTo(s * 0.08, s * 0.02);
+    ctx.arc(s * 0.08, s * 0.24, s * 0.22, -Math.PI / 2, Math.PI / 2);
+    ctx.lineTo(-s * 0.28, s * 0.46);
+  }
+
+  function markEth(ctx, s) {
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.lineTo(s * 0.58, -s * 0.08);
+    ctx.lineTo(0, s);
+    ctx.lineTo(-s * 0.58, -s * 0.08);
+    ctx.closePath();
+    ctx.moveTo(-s * 0.58, -s * 0.08);
+    ctx.lineTo(s * 0.58, -s * 0.08);
+    ctx.moveTo(0, -s);
+    ctx.lineTo(0, s * 0.15);
+  }
+
+  function markSol(ctx, s) {
+    ctx.beginPath();
+    for (var i = 0; i < 3; i++) {
+      var y = (i - 1) * s * 0.42;
+      ctx.moveTo(-s * 0.7, y - s * 0.08);
+      ctx.lineTo(s * 0.55, y - s * 0.22);
+      ctx.lineTo(s * 0.7, y + s * 0.08);
+      ctx.lineTo(-s * 0.55, y + s * 0.22);
+      ctx.closePath();
+    }
+  }
+
+  function markBnb(ctx, s) {
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.lineTo(s * 0.72, 0);
+    ctx.lineTo(0, s);
+    ctx.lineTo(-s * 0.72, 0);
+    ctx.closePath();
+    ctx.moveTo(0, -s * 0.42);
+    ctx.lineTo(s * 0.3, 0);
+    ctx.lineTo(0, s * 0.42);
+    ctx.lineTo(-s * 0.3, 0);
+    ctx.closePath();
+  }
+
+  function markXrp(ctx, s) {
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.72, -s * 0.55);
+    ctx.lineTo(s * 0.15, s * 0.2);
+    ctx.moveTo(s * 0.72, -s * 0.55);
+    ctx.lineTo(-s * 0.15, s * 0.2);
+    ctx.moveTo(-s * 0.2, s * 0.15);
+    ctx.quadraticCurveTo(0, s * 0.85, s * 0.2, s * 0.15);
+  }
+
+  function markTon(ctx, s) {
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.15, -s * 0.75);
+    ctx.lineTo(s * 0.8, s * 0.05);
+    ctx.lineTo(-s * 0.35, s * 0.45);
+    ctx.lineTo(-s * 0.05, s * 0.05);
+    ctx.closePath();
+  }
+
+  var marks = [
+    { draw: markBtc, x: 0.84, y: 0.16, depth: 0.9, phase: 0.4, color: '156, 232, 206' },
+    { draw: markEth, x: 0.06, y: 0.86, depth: 0.48, phase: 1.6, color: '126, 214, 224' },
+    { draw: markSol, x: 0.92, y: 0.7, depth: 0.7, phase: 2.4, color: '168, 226, 196' },
+    { draw: markBnb, x: 0.05, y: 0.28, depth: 0.32, phase: 0.8, color: '146, 206, 214' },
+    { draw: markXrp, x: 0.94, y: 0.48, depth: 0.4, phase: 3.1, color: '176, 196, 228' },
+    { draw: markTon, x: 0.16, y: 0.94, depth: 0.5, phase: 2.0, color: '140, 220, 204' }
+  ];
+
+  function drawMarks(ctx, w, h, time) {
+    var dim = mobile ? 0.72 : 1;
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i];
+      var depth = m.depth;
+      var dx = Math.sin(time * 0.00006 * (0.55 + depth) + m.phase) * 36 * depth;
+      var dy = Math.cos(time * 0.000045 * (0.55 + depth) + m.phase) * 22 * depth;
+      var x = m.x * w + dx;
+      var y = m.y * h + dy * 0.65;
+      var size = (mobile ? 15 : 20) + depth * (mobile ? 10 : 16);
+      var alpha = (0.07 + depth * 0.07) * dim;
+      ctx.save();
+      ctx.translate(x, y);
+      m.draw(ctx, size);
+      strokeGlow(ctx, m.color, alpha, mobile ? 1.05 : 1.25);
+      ctx.restore();
+    }
+  }
+
+  function drawTraces(ctx, w, h, time) {
+    var dim = mobile ? 0.8 : 1;
+    var traces = [
+      { y: 0.3, depth: 0.35, phase: 0.2, alpha: 0.07 },
+      { y: 0.58, depth: 0.7, phase: 1.3, alpha: 0.055 },
+      { y: 0.84, depth: 0.45, phase: 2.2, alpha: 0.06 }
+    ];
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (var t = 0; t < traces.length; t++) {
+      var tr = traces[t];
+      var speed = 8 + tr.depth * 10;
+      var x0 = ((time * 0.004 * speed + tr.phase * 180) % (w + 220)) - 160;
+      var y = tr.y * h + Math.sin(time * 0.00004 + tr.phase) * 10 * tr.depth;
+      var alpha = tr.alpha * dim;
+      ctx.beginPath();
+      for (var i = 0; i < 9; i++) {
+        var xx = x0 + i * 28 * (0.7 + tr.depth);
+        var yy = y + Math.sin(i * 0.9 + tr.phase) * (10 + tr.depth * 8);
+        if (i === 0) ctx.moveTo(xx, yy);
+        else ctx.lineTo(xx, yy);
+      }
+      ctx.strokeStyle = 'rgba(150, 220, 196, ' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if (t !== 1) continue;
+      var bodies = [16, -10, 20, -6, 12, 18];
+      var cursor = x0 + 20;
+      for (var c = 0; c < bodies.length; c++) {
+        var body = bodies[c] * (0.65 + tr.depth * 0.4);
+        var top = y + Math.min(0, body);
+        var bh = Math.max(2, Math.abs(body));
+        ctx.strokeStyle = 'rgba(140, 214, 190, ' + (alpha * 0.9).toFixed(3) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cursor + 2.5, top - 5);
+        ctx.lineTo(cursor + 2.5, top + bh + 5);
+        ctx.stroke();
+        ctx.strokeRect(cursor, top, 5, bh);
+        cursor += 14;
+      }
+    }
   }
 
   function frame(now) {
