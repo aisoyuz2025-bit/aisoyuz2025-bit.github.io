@@ -20,12 +20,15 @@ t('в файле один реальный сигнал BTC/USDT SHORT', () => {
   assert.strictEqual(s.id, '1');
   assert.strictEqual(s.pair, 'BTC/USDT');
   assert.strictEqual(s.direction, 'SHORT');
-  assert.strictEqual(s.status, 'in_position');
+  assert.strictEqual(s.status, 'closed');
   assert.strictEqual(s.entry, 45300);
   assert.strictEqual(s.stop, 45850);
+  assert.strictEqual(s.exit, 45850.6);
+  assert.strictEqual(s.pnlUsdt, -6.41);
+  assert.strictEqual(s.marginPercent, -6.43);
+  assert.strictEqual(s.result.outcome, 'loss');
   assert.deepStrictEqual(s.takeProfits.map(tp => tp.price), [44400, 43550]);
   assert.deepStrictEqual(s.takeProfits.map(tp => tp.closePercent), [60, 40]);
-  assert.strictEqual(s.result.outcome, null);
   assert.ok(s.reasoning.includes('45 150'));
 });
 
@@ -41,20 +44,27 @@ t('плечо и цена читаются по-русски', () => {
   assert.strictEqual(TP.formatPrice(43550), '43 550');
 });
 
-t('открытый сигнал не попадает в историю и не считается плюсом', () => {
-  assert.strictEqual(TP.pickActive(seed).length, 1);
-  assert.strictEqual(TP.pickClosed(seed).length, 0);
-  assert.deepStrictEqual(TP.computeStats(seed), { closed: 0, wins: 0, losses: 0, flat: 0, unmarked: 0 });
+t('закрытый сигнал №1: один минус, ноль плюсов, пустой текущий', () => {
+  assert.strictEqual(TP.pickActive(seed).length, 0);
+  assert.strictEqual(TP.pickClosed(seed).length, 1);
+  assert.deepStrictEqual(TP.computeStats(seed), { closed: 1, wins: 0, losses: 1, flat: 0, unmarked: 0 });
   const html = TP.historyHtml(seed);
-  assert.ok(html.includes('>0</b><span>Закрыто</span>'));
+  assert.ok(html.includes('>1</b><span>Закрыто</span>'));
   assert.ok(html.includes('>0</b><span>В плюсе</span>'));
-  assert.ok(html.includes('>0</b><span>В минусе</span>'));
-  assert.ok(html.includes('Открытый сигнал в историю не входит'));
-  assert.ok(!html.includes('BTC/USDT'));
+  assert.ok(html.includes('>1</b><span>В минусе</span>'));
+  assert.ok(html.includes('BTC/USDT'));
+  assert.ok(html.includes('Минус'));
+  assert.ok(html.includes('−6,41 USDT'));
+  assert.ok(html.includes('−6,43% маржи, с комиссией'));
+  assert.ok(html.includes('19:33 UTC+7'));
+  assert.ok(TP.currentHtml(seed).includes('Сейчас открытых сигналов нет — следующий опубликуем, когда рынок даст сетап'));
 });
 
-t('карточка текущего сигнала показывает уровни, правила и статус', () => {
-  const html = TP.currentHtml(seed);
+t('карточка открытого сигнала показывает уровни, правила и статус', () => {
+  const open = TP.normalizeSignal(Object.assign({}, data.signals[0], {
+    status: 'in_position', result: null, resultNote: '', exit: null, pnlUsdt: null, marginPercent: null, closedAt: null
+  }));
+  const html = TP.currentHtml([open]);
   assert.ok(html.includes('BTC/USDT'));
   assert.ok(html.includes('Шорт'));
   assert.ok(html.includes('В позиции'));
@@ -70,6 +80,9 @@ t('карточка текущего сигнала показывает уро�
   assert.ok(html.includes('не размер прибыли'));
   assert.ok(html.includes('17:25 UTC+7'));
   assert.ok(html.includes('Скопировать уровни'));
+  assert.ok(html.includes('Пример расчёта, не обещание'));
+  assert.ok(html.includes('Открыть эту сделку на BingX'));
+  assert.ok(html.includes('https://bingxdao.com/invite/NK5IC2'));
   const rows = TP.ladder(seed[0]).map(r => r.role);
   assert.deepStrictEqual(rows, ['stop', 'entry', 'tp', 'tp']);
 });
@@ -105,7 +118,7 @@ t('статистика считает и плюс, и минус только �
 });
 
 t('пустой список показывает спокойное пустое состояние', () => {
-  assert.ok(TP.currentHtml([]).includes('Сейчас нет открытого сигнала'));
+  assert.ok(TP.currentHtml([]).includes('Сейчас открытых сигналов нет'));
   assert.ok(TP.historyHtml([]).includes('Закрытых сигналов пока нет'));
 });
 
@@ -118,21 +131,62 @@ t('лестница лонга идёт сверху вниз по цене', ()
   assert.deepStrictEqual(TP.ladder(s).map(r => r.price), [120, 110, 100, 95]);
 });
 
-t('на странице нет партнёрской ссылки BingX и закрытого VIP-инвайта', () => {
+t('ссылки и адреса оплаты совпадают со старой страницей, закрытого инвайта нет', () => {
   const dir = path.join(__dirname, '../technoprince/v2');
+  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const json = fs.readFileSync(path.join(dir, 'signals.json'), 'utf8');
   for (const file of fs.readdirSync(dir)) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
-    assert.ok(!/bingxdao/i.test(text), file + ' содержит bingxdao');
     assert.ok(!/t\.me\/\+NZG/i.test(text), file + ' содержит закрытый инвайт');
     assert.ok(!/\+NZG/i.test(text), file);
   }
-  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   assert.ok(html.includes('NK5IC2'));
   assert.ok(html.includes('PULSECRYPTO'));
+  assert.ok(html.includes('https://bingxdao.com/invite/NK5IC2'));
+  assert.ok(html.includes('https://partner.bybit.com/b/PULSECRYPTO'));
   assert.ok(html.includes('https://t.me/The_Crypto_Tech_Prince'));
   assert.ok(html.includes('https://t.me/+OuZDsoYFso5mYzAy'));
-  assert.ok(html.includes('https://bingx.com/'));
-  assert.ok(!html.includes('partner.bybit.com'));
+  assert.ok(html.includes('TXWWi322Z5Ghs6NXdBLwhbmbYw7z12coQ3'));
+  assert.ok(html.includes('0xcf738b46e3308f64c9b481ca968be03164e9b5bf'));
+  assert.ok(html.includes('USDT · TRC20 (Tron)'));
+  assert.ok(html.includes('USDT · BEP20 (BNB Chain)'));
+  assert.ok(html.includes('USDT · ERC20 (Ethereum)'));
+  assert.ok(html.includes('USDC · ERC20 (Ethereum)'));
+  assert.ok(html.includes('$36'));
+  assert.ok(html.includes('$400'));
+  assert.strictEqual((json.match(/"id":/g) || []).length, 1);
+});
+
+t('пример на марже считает стоп и каждый тейк, с примерной комиссией', () => {
+  const ex = TP.tradeExample(seed[0], 100);
+  assert.strictEqual(ex.leverage, 5);
+  assert.strictEqual(ex.notional, 500);
+  assert.ok(ex.stop.net < 0);
+  assert.strictEqual(ex.tps.length, 2);
+  assert.ok(ex.tps[0].net > 0 && ex.tps[1].net > 0);
+  const expectedStop = 500 * (45300 - 45850) / 45300 - 500 * 0.001;
+  assert.ok(Math.abs(ex.stop.net - expectedStop) < 1e-9);
+  assert.ok(Math.abs(ex.bothNet - (ex.tps[0].net + ex.tps[1].net)) < 1e-9);
+  const twice = TP.tradeExample(seed[0], 200);
+  assert.ok(Math.abs(twice.stop.net - ex.stop.net * 2) < 1e-9);
+});
+
+t('несколько активных сигналов дают отдельную карточку каждому, закрытый показывает итог', () => {
+  const extra = [
+    TP.normalizeSignal(Object.assign({}, data.signals[0], { status: 'in_position', result: null, closedAt: null })),
+    TP.normalizeSignal({ id: '2', pair: 'ETH/USDT', direction: 'LONG', entry: 2000, stop: 1900, takeProfits: [{ price: 2200, closePercent: 100 }], leverage: '3x isolated', status: 'waiting' }),
+    TP.normalizeSignal({ id: '3', pair: 'SOL/USDT', direction: 'SHORT', entry: 140, stop: 148, takeProfits: [{ price: 120, closePercent: 100 }], leverage: '5x isolated', status: 'in_position' }),
+    TP.normalizeSignal({ id: '4', pair: 'XRP/USDT', direction: 'LONG', entry: 0.5, stop: 0.45, takeProfits: [{ price: 0.6, closePercent: 100 }], leverage: '2x isolated', status: 'closed', result: 'loss', resultNote: 'Стоп' })
+  ];
+  const html = TP.currentHtml(extra);
+  assert.strictEqual(TP.pickActive(extra).length, 3);
+  assert.strictEqual((html.match(/Открыть эту сделку на BingX/g) || []).length, 3);
+  assert.strictEqual((html.match(/data-calc="/g) || []).length, 3);
+  assert.ok(!html.includes('XRP/USDT'));
+  const history = TP.historyHtml(extra);
+  assert.ok(history.includes('Фактический итог'));
+  assert.ok(history.includes('Минус'));
+  assert.ok(history.includes('Стоп'));
 });
 
 console.log(passed + ' tests passed');
