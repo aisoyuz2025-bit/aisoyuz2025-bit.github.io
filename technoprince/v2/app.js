@@ -292,7 +292,7 @@
     const view = resultView(signal);
     const parts = [view.label];
     if (view.note) parts.push(view.note);
-    if (signal.exit != null) parts.push('Выход ' + formatPrice(signal.exit));
+    // exit price intentionally not shown on the public page
     if (signal.pnlUsdt != null) parts.push(formatRecorded(signal.pnlUsdt, ' USDT'));
     if (signal.marginPercent != null) parts.push(formatRecorded(signal.marginPercent, '% маржи с комиссией'));
     return '<section class="outcome"><p class="flow-k">Фактический итог</p><p class="result ' + view.cls + '">' +
@@ -404,7 +404,7 @@
       '<div class="pair-row"><h3 class="pair">' + esc(signal.pair) + '</h3>' +
         '<span class="pill ' + dirCls + '">' + esc(directionLabel(signal.direction)) + '</span></div>' +
       (lev ? '<p class="lev">' + esc(lev) + '</p>' : '') +
-      ladderHtml(signal) +
+      (mode === 'history' ? '' : ladderHtml(signal)) +
       (signal.reasoning ? '<div class="why"><span>Почему так</span><p>' + esc(signal.reasoning) + '</p></div>' : '') +
       rulesHtml() +
       timesHtml(signal) +
@@ -463,6 +463,115 @@
     }).join(' ');
   }
 
+
+  /* Live status of the AI's autonomous trades: data/signal.json (sanitized, no levels). */
+  const AI_REFRESH_MS = 60000;
+
+  async function loadAiStatus() {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch('data/signal.json?t=' + Date.now(), { cache: 'no-store', signal: ctrl.signal });
+      if (!res.ok) throw new Error('status');
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : data && data.trades;
+      if (!Array.isArray(list)) throw new Error('shape');
+      return { updatedAt: data && data.updated_at, trades: list.filter(t => t && typeof t === 'object') };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function aiStatusView(t) {
+    if (t.status === 'in_trade') return { cls: 'status-live', label: 'ИИ в сделке', dot: true };
+    if (t.status === 'orders_placed') return { cls: 'status-waiting', label: 'ордера выставлены', dot: false };
+    if (t.status === 'closed') return { cls: 'status-closed', label: 'сделка закрыта', dot: false };
+    return { cls: 'status-unknown', label: 'статус уточняется', dot: false };
+  }
+
+  function aiSigned(n, suffix) {
+    const x = Number(n);
+    const abs = Math.abs(x).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202F\u00A0]/g, ' ');
+    return (x < 0 ? '\u2212' : x > 0 ? '+' : '') + abs + suffix;
+  }
+
+  function aiResultHtml(t) {
+    if (t.status !== 'closed') return '';
+    const outcome = t.result;
+    const cls = outcome === 'win' ? 'result-win' : outcome === 'loss' ? 'result-loss' : 'result-flat';
+    const parts = [outcome === 'win' ? 'Плюс' : outcome === 'loss' ? 'Минус' : outcome === 'breakeven' ? 'Ноль' : 'Итог уточняется'];
+    if (typeof t.result_r === 'number') parts.push(aiSigned(t.result_r, 'R'));
+    if (typeof t.result_pct === 'number') parts.push(aiSigned(t.result_pct, '% маржи'));
+    return '<section class="outcome"><p class="flow-k">Итог</p><p class="result ' + cls + '">' + esc(parts.join(' \u00b7 ')) + '</p></section>';
+  }
+
+  function aiCardHtml(t) {
+    const st = aiStatusView(t);
+    const closed = t.status === 'closed';
+    const dir = closed && (t.direction === 'LONG' || t.direction === 'SHORT')
+      ? '<span class="pill ' + (t.direction === 'SHORT' ? 'dir-short' : 'dir-long') + '">' + esc(directionLabel(t.direction)) + '</span>'
+      : '';
+    const when = t.updated_at ? formatUtc7(t.updated_at) : '';
+    return '<article class="card">' +
+      '<div class="card-top"><span class="pill ' + st.cls + '">' +
+        (st.dot ? '<span class="live-dot" aria-hidden="true"></span>' : '') + esc(st.label) +
+      '</span><span class="sig-id">' + (t.id ? esc(String(t.id)) : '') + '</span></div>' +
+      '<div class="pair-row"><h3 class="pair">' + esc(String(t.coin || '\u2014')) + '</h3>' + dir + '</div>' +
+      aiResultHtml(t) +
+      (when ? '<dl class="times"><div><dt>Обновлено</dt><dd>' + esc(when) + '</dd></div></dl>' : '') +
+      '</article>';
+  }
+
+  function aiStatusHtml(state) {
+    const trades = state.trades;
+    if (!trades.length) {
+      return '<div class="card empty-live"><h3>Сейчас у ИИ нет открытых сделок и выставленных ордеров.</h3>' +
+        '<p class="hint">Когда ИИ выставит ордера или войдёт в сделку, статус появится здесь.</p></div>';
+    }
+    return trades.map(aiCardHtml).join('');
+  }
+
+  function aiLiveText(state) {
+    if (!state.trades.length) return 'У ИИ нет открытых сделок.';
+    return state.trades.map(t => String(t.coin || '') + ': ' + aiStatusView(t).label + '.').join(' ');
+  }
+
+  let aiTimer = null;
+  function renderAiStatus() {
+    const signalRoot = document.getElementById('signal-root');
+    const signalLive = document.getElementById('signal-live');
+    const signalTitle = document.getElementById('signal-title');
+    loadAiStatus().then(state => {
+      const active = state.trades.filter(t => t.status === 'in_trade' || t.status === 'orders_placed');
+      if (signalTitle) {
+        const slot = signalTitle.querySelector('.h-text');
+        const text = 'Сделки ИИ';
+        if (slot) slot.textContent = text; else signalTitle.textContent = text;
+      }
+      const layout = document.querySelector('.hero-layout');
+      if (layout) layout.classList.toggle('is-multi', state.trades.length > 1);
+      if (signalRoot) {
+        signalRoot.classList.toggle('is-multi', state.trades.length > 1);
+        const html = aiStatusHtml(state);
+        if (signalRoot._aiHtml !== html) {
+          signalRoot.innerHTML = html;
+          signalRoot._aiHtml = html;
+        }
+      }
+      if (signalLive) signalLive.textContent = aiLiveText(state);
+      const box = document.getElementById('telemetry');
+      if (box) {
+        const node = box.querySelector('[data-tel="active"]');
+        if (node) node.textContent = String(active.length);
+        box.dataset.aiActive = '1';
+      }
+    }).catch(() => {
+      if (signalRoot && !signalRoot._aiHtml) {
+        signalRoot.innerHTML = '<p class="empty-note">Статус сделок ИИ сейчас не загрузился. Обновите страницу чуть позже.</p>';
+      }
+    });
+  }
+
   let booted = false;
   function boot() {
     if (booted) return;
@@ -499,19 +608,20 @@
       }, 1600);
     });
 
+    renderAiStatus();
+    if (!aiTimer) aiTimer = setInterval(renderAiStatus, AI_REFRESH_MS);
+
     loadSignals().then(signals => {
       copies.clear();
       pickActive(signals).concat(pickOther(signals)).forEach(s => copies.set(s.id, signalText(s)));
       const shown = pickActive(signals).concat(pickOther(signals));
-      if (signalTitle) {
+      if (false && signalTitle) {
         var titleText = shown.length > 1 ? 'Текущие сигналы' : 'Текущий сигнал';
         var titleSlot = signalTitle.querySelector('.h-text');
         if (titleSlot) titleSlot.textContent = titleText;
         else signalTitle.textContent = titleText;
       }
-      const layout = document.querySelector('.hero-layout');
-      if (layout) layout.classList.toggle('is-multi', shown.length > 1);
-      if (signalRoot) {
+      if (false && signalRoot) {
         signalRoot.classList.toggle('is-multi', shown.length > 1);
         signalRoot.innerHTML = currentHtml(signals);
         bindCalcs(signalRoot, shown);
@@ -520,13 +630,12 @@
         historyRoot.innerHTML = historyHtml(signals);
         animateWhenSeen(historyRoot);
       }
-      if (signalLive) signalLive.textContent = liveText(signals);
+      // signal section is rendered by renderAiStatus() from data/signal.json
       paintTelemetry(signals);
       decodeNumbers(signalRoot);
       decodeNumbers(historyRoot);
     }).catch(() => {
       const msg = '<p class="empty-note">Не получилось прочитать signals.json. Проверьте файл и обновите страницу.</p>';
-      if (signalRoot) signalRoot.innerHTML = msg;
       if (historyRoot) historyRoot.innerHTML = msg;
       if (signalLive) signalLive.textContent = 'Сигнал не загрузился.';
     });
@@ -554,6 +663,7 @@
     if (!box) return;
     const data = journalReadout(signals);
     Object.keys(data).forEach(key => {
+      if (key === 'active' && box.dataset.aiActive) return; // set from data/signal.json
       const node = box.querySelector('[data-tel="' + key + '"]');
       if (node) node.textContent = data[key];
     });
