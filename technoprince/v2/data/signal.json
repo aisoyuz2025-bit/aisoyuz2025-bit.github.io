@@ -1,20 +1,24 @@
 {
-  "updated_at": "2026-12-17T00:02:00+07:00",
+  "updated_at": "2026-12-17T00:28:00+07:00",
   "tz": "UTC+7",
   "trades": [
-    {
-      "id": "T-003",
-      "coin": "1INCH",
-      "status": "in_trade",
-      "status_label": "ИИ в сделке",
-      "updated_at": "2026-12-16T16:18:00+07:00"
-    },
     {
       "id": "T-004",
       "coin": "BTC",
       "status": "orders_placed",
       "status_label": "ордера выставлены",
       "updated_at": "2026-12-17T00:02:00+07:00"
+    },
+    {
+      "id": "T-003",
+      "coin": "1INCH",
+      "status": "closed",
+      "status_label": "сделка закрыта",
+      "direction": "LONG",
+      "result": "loss",
+      "result_r": -1.07,
+      "result_pct": -9.96,
+      "updated_at": "2026-12-17T00:28:00+07:00"
     },
     {
       "id": "T-001",
