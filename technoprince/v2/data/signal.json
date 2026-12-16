@@ -1,7 +1,14 @@
 {
-  "updated_at": "2026-12-17T00:28:00+07:00",
+  "updated_at": "2026-12-17T04:33:00+07:00",
   "tz": "UTC+7",
   "trades": [
+    {
+      "id": "T-005",
+      "coin": "BNB",
+      "status": "orders_placed",
+      "status_label": "ордера выставлены",
+      "updated_at": "2026-12-17T04:33:00+07:00"
+    },
     {
       "id": "T-004",
       "coin": "BTC",
