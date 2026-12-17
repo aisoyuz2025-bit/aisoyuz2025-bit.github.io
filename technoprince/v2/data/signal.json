@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T08:51:00+07:00",
+  "updated_at": "2026-12-17T12:09:00+07:00",
   "tz": "UTC+7",
   "trades": [
     {
@@ -7,7 +7,14 @@
       "coin": "BNB",
       "status": "in_trade",
       "status_label": "ИИ в сделке",
-      "updated_at": "2026-12-17T08:51:00+07:00"
+      "updated_at": "2026-12-17T12:09:00+07:00"
+    },
+    {
+      "id": "T-006",
+      "coin": "SOL",
+      "status": "orders_placed",
+      "status_label": "ордера выставлены",
+      "updated_at": "2026-12-17T10:39:00+07:00"
     },
     {
       "id": "T-004",
