@@ -1,20 +1,24 @@
 {
-  "updated_at": "2026-12-17T12:09:00+07:00",
+  "updated_at": "2026-12-17T18:28:00+07:00",
   "tz": "UTC+7",
   "trades": [
     {
-      "id": "T-005",
-      "coin": "BNB",
-      "status": "in_trade",
-      "status_label": "ИИ в сделке",
-      "updated_at": "2026-12-17T12:09:00+07:00"
-    },
-    {
       "id": "T-006",
       "coin": "SOL",
-      "status": "orders_placed",
-      "status_label": "ордера выставлены",
-      "updated_at": "2026-12-17T10:39:00+07:00"
+      "status": "in_trade",
+      "status_label": "ИИ в сделке",
+      "updated_at": "2026-12-17T17:33:00+07:00"
+    },
+    {
+      "id": "T-005",
+      "coin": "BNB",
+      "status": "closed",
+      "status_label": "сделка закрыта",
+      "direction": "SHORT",
+      "result": "loss",
+      "result_r": -0.05,
+      "result_pct": -0.62,
+      "updated_at": "2026-12-17T18:28:00+07:00"
     },
     {
       "id": "T-004",
