@@ -1,20 +1,24 @@
 {
-  "updated_at": "2026-12-17T04:33:00+07:00",
+  "updated_at": "2026-12-17T08:51:00+07:00",
   "tz": "UTC+7",
   "trades": [
     {
       "id": "T-005",
       "coin": "BNB",
-      "status": "orders_placed",
-      "status_label": "ордера выставлены",
-      "updated_at": "2026-12-17T04:33:00+07:00"
+      "status": "in_trade",
+      "status_label": "ИИ в сделке",
+      "updated_at": "2026-12-17T08:51:00+07:00"
     },
     {
       "id": "T-004",
       "coin": "BTC",
-      "status": "orders_placed",
-      "status_label": "ордера выставлены",
-      "updated_at": "2026-12-17T00:02:00+07:00"
+      "status": "closed",
+      "status_label": "сделка закрыта",
+      "direction": "SHORT",
+      "result": "loss",
+      "result_r": -1.03,
+      "result_pct": -16.05,
+      "updated_at": "2026-12-17T08:51:00+07:00"
     },
     {
       "id": "T-003",
