@@ -19,14 +19,20 @@
     <script type="module" crossorigin src="./assets/index-_pqkAG0C.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BNNGlz_6.css">
     <style>
-      #open-tg-channel-card{margin:14px 0 0;padding:16px 14px;border:1px solid transparent;border-radius:16px;background:linear-gradient(#0b1220,#0f172a) padding-box,linear-gradient(135deg,rgba(38,223,139,.55),rgba(232,186,84,.5)) border-box;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-      #open-tg-channel-card .tg-badge{display:inline-block;margin:0 0 8px;padding:4px 8px;border:1px solid rgba(232,186,84,.35);border-radius:999px;color:#e8ba54;font:700 10px/1.2 Montserrat,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
-      #open-tg-channel-card .tg-title{margin:0 0 8px;font-family:Montserrat,Inter,sans-serif;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:#f4f7fb}
-      #open-tg-channel-card .tg-text{margin:0 0 12px;color:#c3cede;font-size:14px;line-height:1.5}
-      #open-tg-channel-card .tg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 12px;border:1px solid rgba(38,223,139,.45);border-radius:14px;background:rgba(38,223,139,.10);color:#7ff0bb;font:800 14px/1.2 Montserrat,Inter,sans-serif;text-align:center;text-decoration:none}
-      #open-tg-channel-card .tg-btn:active{background:rgba(38,223,139,.18)}
-      #open-tg-channel-card .tg-risk{margin:12px 0 0;padding:10px 12px;border-left:2px solid rgba(232,186,84,.55);border-radius:8px;background:rgba(232,186,84,.06);color:#d9c9a3;font-size:12.5px;line-height:1.5}
-      @media(max-width:380px){#open-tg-channel-card{padding:14px 12px}}
+      .tg-pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:6px 12px;border:1px solid rgba(38,223,139,.5);border-radius:999px;background:linear-gradient(180deg,rgba(38,223,139,.18),rgba(11,18,32,.9));color:#7ff0bb;font:700 12px/1 Montserrat,Inter,sans-serif;letter-spacing:.01em;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 1px rgba(38,223,139,.08),0 4px 14px rgba(0,0,0,.25)}
+      .tg-pill:active{background:rgba(38,223,139,.26)}
+      .step5-sub{margin:-2px 0 10px;color:#9aa8bd;font-size:13.5px;line-height:1.4}
+      .screen[data-step="5"] #copy-btn{min-height:44px;font-size:14px}
+      #open-tg-channel-card{margin:10px 0 0;padding:14px 14px 12px;border:1px solid transparent;border-radius:16px;background:linear-gradient(#0b1220,#0f172a) padding-box,linear-gradient(135deg,rgba(38,223,139,.6),rgba(232,186,84,.5)) border-box;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+      #open-tg-channel-card .tg-badge{display:inline-block;margin:0 0 7px;padding:4px 8px;border:1px solid rgba(232,186,84,.35);border-radius:999px;color:#e8ba54;font:700 9.5px/1.2 Montserrat,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+      #open-tg-channel-card .tg-title{margin:0 0 6px;font-family:Montserrat,Inter,sans-serif;font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:#f4f7fb}
+      #open-tg-channel-card .tg-text{margin:0 0 11px;color:#c3cede;font-size:13.5px;line-height:1.45}
+      #open-tg-channel-card .tg-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 12px;border:0;border-radius:14px;background:linear-gradient(180deg,#3aeba0,#26df8b);color:#062016;font:800 15px/1.2 Montserrat,Inter,sans-serif;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(38,223,139,.28)}
+      #open-tg-channel-card .tg-btn:active{filter:brightness(.95)}
+      #open-tg-channel-card .tg-risk{margin:10px 0 0;padding:8px 10px;border-left:2px solid rgba(232,186,84,.55);border-radius:8px;background:rgba(232,186,84,.06);color:#d9c9a3;font-size:12px;line-height:1.45}
+      .rules-heading{margin:16px 0 8px;color:#e8ba54;font:700 11px/1.2 Montserrat,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+      .screen[data-step="5"] .rules{margin-bottom:0}
+      @media(max-width:380px){#open-tg-channel-card{padding:12px}.tg-pill{padding:6px 10px;font-size:11.5px}}
     </style>
   </head>
   <body>
@@ -35,6 +41,7 @@
     <div class="app">
       <header class="topbar">
         <p class="brand">План выхода</p>
+        <a class="tg-pill" href="https://t.me/kumvards" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M21.6 3.3 2.9 10.5c-1 .4-1 1.8.1 2.1l4.7 1.5 1.8 5.6c.3.8 1.3 1 1.9.4l2.6-2.5 4.7 3.5c.7.5 1.6.1 1.8-.7l3-15.3c.2-.9-.7-1.6-1.5-1.3zM9.3 13.6l8.9-5.6c.3-.2.6.2.3.4l-7.3 6.6-.3 3-1.6-4.4z"/></svg>Telegram-канал</a>
       </header>
 
       <div class="progress-wrap" aria-hidden="false">
@@ -177,8 +184,20 @@
 
         <section class="screen" data-step="5" aria-labelledby="step5-title" hidden>
           <p class="kicker">Итог</p>
-          <h2 id="step5-title">4 простых правила и твой план</h2>
+          <h2 id="step5-title">Твой план готов</h2>
+          <p class="step5-sub">Сохрани расчёт и выбери следующий шаг</p>
 
+          <button class="btn btn-primary" id="copy-btn" type="button">Скопировать мой план</button>
+
+          <div id="open-tg-channel-card">
+            <p class="tg-badge">СЛЕДУЮЩИЙ ШАГ · ОТКРЫТЫЙ TELEGRAM-КАНАЛ</p>
+            <h3 class="tg-title">Посмотреть живые разборы и решить самому</h3>
+            <p class="tg-text">Теперь ты знаешь точную цифру допдохода. Как его строить — выбор за тобой: подработка, навык, свой проект или изучение рынков. В открытом канале можно спокойно понаблюдать за разборами и принять собственное решение.</p>
+            <a class="tg-btn" href="https://t.me/kumvards" target="_blank" rel="noopener noreferrer">Перейти в открытый Telegram-канал →</a>
+            <p class="tg-risk">Важно: любые инвестиции и торговля связаны с высоким риском потери средств и не гарантируют доход. Никогда не используй для них заёмные деньги или деньги на обязательные платежи.</p>
+          </div>
+
+          <p class="rules-heading">4 правила дисциплины</p>
           <div class="rules" id="rules">
             <button class="rule" type="button" data-step="0" aria-pressed="false">
               <span class="check-box" aria-hidden="true"></span>
@@ -198,14 +217,6 @@
             </button>
           </div>
 
-          <button class="btn btn-primary" id="copy-btn" type="button">Скопировать мой план</button>
-          <div id="open-tg-channel-card">
-            <p class="tg-badge">ОТКРЫТЫЙ TELEGRAM-КАНАЛ</p>
-            <h3 class="tg-title">Понаблюдать и решить самому</h3>
-            <p class="tg-text">Дополнительный доход каждый выбирает сам: подработка, новый навык, свой проект или изучение финансовых рынков. В открытом канале можно спокойно посмотреть разборы и принять собственное решение.</p>
-            <a class="tg-btn" href="https://t.me/kumvards" target="_blank" rel="noopener noreferrer">Перейти в открытый Telegram-канал →</a>
-            <p class="tg-risk">Важно: любые инвестиции и торговля связаны с высоким риском потери средств и не гарантируют доход. Никогда не используй для них заёмные деньги или деньги на обязательные платежи.</p>
-          </div>
           <p class="disclaimer">
             Калькулятор показывает ориентировочный расчёт личного бюджета и не является финансовой рекомендацией или
             гарантией дохода.
