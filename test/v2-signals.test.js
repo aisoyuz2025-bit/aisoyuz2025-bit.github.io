@@ -55,7 +55,8 @@ t('закрытый сигнал №1: один минус, ноль плюсо�
   assert.ok(html.includes('BTC/USDT'));
   assert.ok(html.includes('Минус'));
   assert.ok(html.includes('−6,41 USDT'));
-  assert.ok(html.includes('Минус · Стоп · Выход 45 850,6 · −6,41 USDT · −6,43% маржи с комиссией'));
+  assert.ok(html.includes('Минус · Стоп · −6,41 USDT · −6,43% маржи с комиссией'));
+  assert.ok(!html.includes('Выход 45 850,6'));
   assert.ok(html.includes('19:33 UTC+7'));
   assert.ok(TP.currentHtml(seed).includes('Сейчас открытых сигналов нет — следующий опубликуем, когда рынок даст сетап'));
 });
@@ -82,7 +83,8 @@ t('карточка открытого сигнала показывает ур�
   assert.ok(html.includes('Скопировать уровни'));
   assert.ok(html.includes('Пример расчёта, не обещание'));
   assert.ok(html.includes('Открыть эту сделку на BingX'));
-  assert.ok(html.includes('https://bingxdao.com/invite/NK5IC2'));
+  assert.ok(html.includes('https://bingx.com/ru/invite/NK5IC2JRR'));
+  assert.ok(html.includes('NK5IC2JRR'));
   const rows = TP.ladder(seed[0]).map(r => r.role);
   assert.deepStrictEqual(rows, ['stop', 'entry', 'tp', 'tp']);
 });
@@ -132,33 +134,60 @@ t('лестница лонга идёт сверху вниз по цене', ()
 });
 
 t('ссылки и адреса оплаты совпадают со старой страницей, закрытого инвайта нет', () => {
-  const dir = path.join(__dirname, '../technoprince/v2');
-  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-  const json = fs.readFileSync(path.join(dir, 'signals.json'), 'utf8');
-  for (const file of fs.readdirSync(dir)) {
-    const full = path.join(dir, file);
-    if (!fs.statSync(full).isFile()) continue;
-    const text = fs.readFileSync(full, 'utf8');
-    assert.ok(!/t\.me\/\+NZG/i.test(text), file + ' содержит закрытый инвайт');
-    assert.ok(!/\+NZG/i.test(text), file);
+  const v2 = path.join(__dirname, '../technoprince/v2');
+  const v1 = path.join(__dirname, '../technoprince/index.html');
+  const html = fs.readFileSync(path.join(v2, 'index.html'), 'utf8');
+  const v1html = fs.readFileSync(v1, 'utf8');
+  const json = fs.readFileSync(path.join(v2, 'signals.json'), 'utf8');
+  const stale = [
+    'The_Crypto_Tech_Prince',
+    'https://bingxdao.com/invite/NK5IC2',
+    'PULSECRYPTO',
+    'partner.bybit.com',
+    'TXWWi322Z5Ghs6NXdBLwhbmbYw7z12coQ3',
+    '0xcf738b46e3308f64c9b481ca968be03164e9b5bf',
+    'APEX',
+    'binary'
+  ];
+  function walk(dir) {
+    for (const file of fs.readdirSync(dir)) {
+      const full = path.join(dir, file);
+      if (fs.statSync(full).isDirectory()) { walk(full); continue; }
+      if (!/\.(html|js|css|json|svg)$/i.test(file)) continue;
+      const text = fs.readFileSync(full, 'utf8');
+      assert.ok(!/t\.me\/\+NZG/i.test(text), file + ' содержит закрытый инвайт');
+      assert.ok(!/\+NZG/i.test(text), file);
+      for (const item of stale) {
+        assert.ok(!text.includes(item), full + ' содержит устаревшее: ' + item);
+      }
+    }
   }
-  assert.ok(html.includes('NK5IC2'));
-  assert.ok(html.includes('PULSECRYPTO'));
-  assert.ok(html.includes('https://bingxdao.com/invite/NK5IC2'));
-  assert.ok(html.includes('https://partner.bybit.com/b/PULSECRYPTO'));
-  assert.ok(html.includes('https://t.me/The_Crypto_Tech_Prince'));
-  assert.ok(html.includes('https://t.me/+OuZDsoYFso5mYzAy'));
-  assert.ok(html.includes('TXWWi322Z5Ghs6NXdBLwhbmbYw7z12coQ3'));
-  assert.ok(html.includes('0xcf738b46e3308f64c9b481ca968be03164e9b5bf'));
-  assert.ok(html.includes('USDT · TRC20 (Tron)'));
-  assert.ok(html.includes('USDT · BEP20 (BNB Chain)'));
-  assert.ok(html.includes('USDT · ERC20 (Ethereum)'));
-  assert.ok(html.includes('USDC · ERC20 (Ethereum)'));
-  assert.ok(html.includes('$79'));
-  assert.ok(html.includes('$799'));
-  assert.ok(html.includes('Цена растёт вместе с историей сделок: следующий пересмотр после 30 закрытых сигналов.'));
-  assert.ok(!html.includes('$36'));
-  assert.ok(!html.includes('$400'));
+  walk(path.join(__dirname, '../technoprince'));
+  for (const page of [html, v1html]) {
+    assert.ok(page.includes('NK5IC2JRR'));
+    assert.ok(page.includes('https://bingx.com/ru/invite/NK5IC2JRR'));
+    assert.ok(page.includes('https://t.me/technoprinceofficial'));
+    assert.ok(page.includes('@technoprinceofficial'));
+    assert.ok(page.includes('https://t.me/+OuZDsoYFso5mYzAy'));
+    assert.ok(page.includes('https://t.me/BingXService_bot?start=gj1_SgAAAAAAAAR4AAAAAAAAAZ0AAAAAAAAAAGKppNi-xeAb'));
+    assert.ok(page.includes('TRiSUEJWRwXxAhU7RsJh16isAbkPqx3orZ'));
+    assert.ok(page.includes('0x1f4fcbe85649753c32f5d35caad81aa602d9ff8e'));
+    assert.ok(page.includes('F3rqdQ6a5ViZGUocMAiHDACHXXKAKjNEH857tqVoVppm'));
+    assert.ok(page.includes('USDT · TRC20 (Tron)'));
+    assert.ok(page.includes('USDT · BEP20 (BNB Chain)'));
+    assert.ok(page.includes('USDT · SOL (Solana)'));
+    assert.ok(page.includes('59 USDT'));
+    assert.ok(page.includes('79 USDT'));
+    assert.ok(page.includes('199 USDT'));
+    assert.ok(page.includes('237 USDT'));
+    assert.ok(page.includes('599 USDT'));
+    assert.ok(page.includes('799 USDT'));
+    assert.ok(page.includes('−20%') || page.includes('-20%'));
+    assert.ok(!page.includes('$36'));
+    assert.ok(!page.includes('$400'));
+    assert.ok(!page.includes('USDT · ERC20'));
+    assert.ok(!page.includes('USDC · ERC20'));
+  }
   assert.strictEqual((json.match(/"id":/g) || []).length, 1);
 });
 
