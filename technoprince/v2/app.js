@@ -405,7 +405,7 @@
         '<span class="pill ' + dirCls + '">' + esc(directionLabel(signal.direction)) + '</span></div>' +
       (lev ? '<p class="lev">' + esc(lev) + '</p>' : '') +
       (mode === 'history' ? '' : ladderHtml(signal)) +
-      (signal.reasoning ? '<div class="why"><span>Почему так</span><p>' + esc(signal.reasoning) + '</p></div>' : '') +
+      (mode !== 'history' && signal.reasoning ? '<div class="why"><span>Почему так</span><p>' + esc(signal.reasoning) + '</p></div>' : '') +
       rulesHtml() +
       timesHtml(signal) +
       copy +
@@ -522,18 +522,48 @@
       '</article>';
   }
 
+  function aiActive(trades) {
+    return trades.filter(t => t.status === 'in_trade' || t.status === 'orders_placed');
+  }
+
+  function aiClosed(trades) {
+    return trades.filter(t => t.status === 'closed');
+  }
+
   function aiStatusHtml(state) {
-    const trades = state.trades;
+    const trades = aiActive(state.trades);
     if (!trades.length) {
       return '<div class="card empty-live"><h3>Сейчас у ИИ нет открытых сделок и выставленных ордеров.</h3>' +
-        '<p class="hint">Когда ИИ выставит ордера или войдёт в сделку, статус появится здесь.</p></div>';
+        '<p class="hint">Когда ИИ выставит ордера или войдёт в сделку, статус появится здесь. Закрытые сделки остаются в журнале ниже.</p></div>';
     }
     return trades.map(aiCardHtml).join('');
   }
 
+  function aiHistoryHtml(state) {
+    const closed = aiClosed(state.trades);
+    const wins = closed.filter(t => t.result === 'win').length;
+    const losses = closed.filter(t => t.result === 'loss').length;
+    const flats = closed.filter(t => t.result === 'breakeven').length;
+    const cells = [
+      statCell('Закрыто ИИ', closed.length, ''),
+      statCell('В плюсе', wins, 'tone-win'),
+      statCell('В минусе', losses, 'tone-loss')
+    ];
+    if (flats) cells.push(statCell('В нуле', flats, ''));
+    const note = closed.length
+      ? 'Журнал автономных сделок ИИ. Открытая позиция сюда не входит. Уровни закрытых сделок не публикуются.'
+      : 'Закрытых сделок ИИ пока нет.';
+    const list = closed.length
+      ? '<div class="history-list">' + closed.map(aiCardHtml).join('') + '</div>'
+      : '';
+    return '<div class="stats' + (flats ? ' more' : '') + '" aria-label="Счётчики закрытых сделок ИИ">' + cells.join('') + '</div>' +
+      '<p class="stats-note">' + esc(note) + '</p>' + list;
+  }
+
   function aiLiveText(state) {
-    if (!state.trades.length) return 'У ИИ нет открытых сделок.';
-    return state.trades.map(t => String(t.coin || '') + ': ' + aiStatusView(t).label + '.').join(' ');
+    const active = aiActive(state.trades);
+    if (!active.length) return 'У ИИ нет открытых сделок.';
+    return active.map(t => String(t.coin || '') + ': ' + aiStatusView(t).label + '.').join(' ');
   }
 
   let aiTimer = null;
@@ -542,20 +572,29 @@
     const signalLive = document.getElementById('signal-live');
     const signalTitle = document.getElementById('signal-title');
     loadAiStatus().then(state => {
-      const active = state.trades.filter(t => t.status === 'in_trade' || t.status === 'orders_placed');
+      const active = aiActive(state.trades);
+      const closed = aiClosed(state.trades);
       if (signalTitle) {
         const slot = signalTitle.querySelector('.h-text');
         const text = 'Сделки ИИ';
         if (slot) slot.textContent = text; else signalTitle.textContent = text;
       }
       const layout = document.querySelector('.hero-layout');
-      if (layout) layout.classList.toggle('is-multi', state.trades.length > 1);
+      if (layout) layout.classList.toggle('is-multi', active.length > 1);
       if (signalRoot) {
-        signalRoot.classList.toggle('is-multi', state.trades.length > 1);
+        signalRoot.classList.toggle('is-multi', active.length > 1);
         const html = aiStatusHtml(state);
         if (signalRoot._aiHtml !== html) {
           signalRoot.innerHTML = html;
           signalRoot._aiHtml = html;
+        }
+      }
+      const historyAi = document.getElementById('ai-history-root');
+      if (historyAi) {
+        const html = aiHistoryHtml(state);
+        if (historyAi._aiHtml !== html) {
+          historyAi.innerHTML = html;
+          historyAi._aiHtml = html;
         }
       }
       if (signalLive) signalLive.textContent = aiLiveText(state);
@@ -564,12 +603,70 @@
         const node = box.querySelector('[data-tel="active"]');
         if (node) node.textContent = String(active.length);
         box.dataset.aiActive = '1';
+        const closedNode = box.querySelector('[data-tel="closed"]');
+        const winsNode = box.querySelector('[data-tel="wins"]');
+        const lossesNode = box.querySelector('[data-tel="losses"]');
+        if (closedNode) closedNode.textContent = String(closed.length);
+        if (winsNode) winsNode.textContent = String(closed.filter(t => t.result === 'win').length);
+        if (lossesNode) lossesNode.textContent = String(closed.filter(t => t.result === 'loss').length);
+        box.dataset.aiJournal = '1';
+        const lastNode = box.querySelector('[data-tel="last"]');
+        if (lastNode && closed[0]) {
+          const last = closed[0];
+          const when = last.updated_at ? formatUtc7(last.updated_at) : '';
+          lastNode.textContent = String(last.coin || 'сделка') + (when ? ' · ' + when : '');
+        }
+        const badge = document.getElementById('live-badge');
+        if (badge) {
+          badge.innerHTML = active.length
+            ? '<span class="live-dot" aria-hidden="true"></span>LIVE'
+            : 'ОЖИДАНИЕ';
+        }
       }
     }).catch(() => {
       if (signalRoot && !signalRoot._aiHtml) {
         signalRoot.innerHTML = '<p class="empty-note">Статус сделок ИИ сейчас не загрузился. Обновите страницу чуть позже.</p>';
       }
+      const historyAi = document.getElementById('ai-history-root');
+      if (historyAi && !historyAi._aiHtml) {
+        historyAi.innerHTML = '<p class="empty-note">Журнал ИИ сейчас не загрузился. Обновите страницу чуть позже.</p>';
+      }
     });
+  }
+
+  function formatUsdt(n) {
+    return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202F\u00A0]/g, ' ') + ' USDT';
+  }
+
+  function bindDepositCalc() {
+    const root = document.getElementById('risk-calc');
+    const input = document.getElementById('deposit');
+    if (!root || !input) return;
+    const out = document.getElementById('deposit-out');
+    const riskOut = document.getElementById('risk-out');
+    const stopOut = document.getElementById('stop-out');
+    const leftOut = document.getElementById('left-out');
+    const plusOut = document.getElementById('plus-out');
+    const presets = Array.prototype.slice.call(root.querySelectorAll('[data-deposit]'));
+    function paint() {
+      const deposit = Number(input.value);
+      const risk = deposit * 0.01;
+      if (out) out.textContent = String(deposit);
+      if (riskOut) riskOut.textContent = formatUsdt(risk);
+      if (stopOut) stopOut.textContent = '−' + formatUsdt(risk);
+      if (leftOut) leftOut.textContent = formatUsdt(deposit - risk);
+      if (plusOut) plusOut.textContent = '+' + formatUsdt(risk * 2);
+      input.setAttribute('aria-valuenow', String(deposit));
+      presets.forEach(btn => btn.classList.toggle('is-on', Number(btn.getAttribute('data-deposit')) === deposit));
+    }
+    input.addEventListener('input', paint);
+    presets.forEach(btn => {
+      btn.addEventListener('click', () => {
+        input.value = btn.getAttribute('data-deposit');
+        paint();
+      });
+    });
+    paint();
   }
 
   let booted = false;
@@ -582,6 +679,7 @@
     booted = true;
     revealOnScroll();
     bindSpotlight();
+    bindDepositCalc();
     const signalRoot = document.getElementById('signal-root');
     const historyRoot = document.getElementById('history-root');
     const signalLive = document.getElementById('signal-live');
@@ -632,8 +730,6 @@
       }
       // signal section is rendered by renderAiStatus() from data/signal.json
       paintTelemetry(signals);
-      decodeNumbers(signalRoot);
-      decodeNumbers(historyRoot);
     }).catch(() => {
       const msg = '<p class="empty-note">Не получилось прочитать signals.json. Проверьте файл и обновите страницу.</p>';
       if (historyRoot) historyRoot.innerHTML = msg;
@@ -664,6 +760,7 @@
     const data = journalReadout(signals);
     Object.keys(data).forEach(key => {
       if (key === 'active' && box.dataset.aiActive) return; // set from data/signal.json
+      if ((key === 'closed' || key === 'losses' || key === 'wins' || key === 'last') && box.dataset.aiJournal) return;
       const node = box.querySelector('[data-tel="' + key + '"]');
       if (node) node.textContent = data[key];
     });
