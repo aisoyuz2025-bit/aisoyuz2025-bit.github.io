@@ -58,8 +58,10 @@ button, summary { font: inherit; color: inherit; }
   margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
+  clip-path: inset(50%);
+  white-space: normal;
   border: 0;
+  max-width: 1px;
 }
 
 :focus { outline: none; }
@@ -72,6 +74,7 @@ button, summary { font: inherit; color: inherit; }
   position: fixed;
   inset: 0;
   width: 100%;
+  max-width: 100%;
   height: 100vh;
   height: 100dvh;
   z-index: 0;
@@ -176,8 +179,8 @@ h3 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
   content: "";
   position: absolute;
   z-index: -1;
-  left: -20px;
-  right: -28px;
+  left: 0;
+  right: 0;
   top: -18px;
   bottom: -14px;
   border-radius: 20px;
@@ -495,6 +498,8 @@ h2, .telemetry-k, .eyebrow, .step-id h3 {
   background: #0c0d10;
   border: 1px solid var(--line);
 }
+.code { flex-wrap: nowrap; }
+.code .copy { flex: none; }
 .code-k, .pay-h span {
   flex: none;
   color: var(--faint);
@@ -505,7 +510,8 @@ h2, .telemetry-k, .eyebrow, .step-id h3 {
   text-transform: uppercase;
 }
 .code code, .pay code {
-  flex: 1 1 160px;
+  flex: 1 1 auto;
+  min-width: 0;
   font-family: var(--mono);
   font-size: 15px;
   font-weight: 600;
@@ -516,10 +522,29 @@ h2, .telemetry-k, .eyebrow, .step-id h3 {
 .pay { display: block; padding: 12px 14px; }
 .pay-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pay code { display: block; margin-top: 8px; white-space: normal; overflow-wrap: anywhere; font-size: 13.5px; color: var(--muted); }
-.prices { display: flex; flex-wrap: wrap; gap: 18px; margin: 14px 0 0; }
-.prices span { font-family: var(--mono); font-size: 22px; font-weight: 560; font-weight: 500; letter-spacing: -0.03em; }
-.prices small { display: block; margin-top: 2px; color: var(--faint); font-family: var(--sans); font-size: 13px; font-weight: 500; letter-spacing: 0; }
-.prices-in { margin-top: 0; }
+.fee {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 176, 106, 0.28);
+  background: rgba(212, 176, 106, 0.07);
+  color: var(--ink);
+  font-size: 15px;
+}
+.fee strong { color: var(--gold); font-weight: 700; }
+.tariffs { display: grid; gap: 10px; margin: 14px 0 0; }
+.tariff {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #0c0d10;
+}
+.tariff-k { display: block; color: var(--faint); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.tariff b { display: block; margin-top: 4px; font-family: var(--mono); font-size: 22px; font-weight: 500; letter-spacing: -0.03em; }
+.tariff .was { display: block; margin-top: 2px; color: var(--faint); font-size: 13px; text-decoration: line-through; }
+.tariff small { display: block; margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+.tariffs-in { margin-top: 0; }
+.ea { display: inline-flex; margin: 12px 0 0; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 
 .step details { border-top: 1px solid var(--line); margin-top: 8px; }
 .step summary, .faq summary {
@@ -604,6 +629,7 @@ details[open] .chev { transform: rotate(180deg); }
   .nav a[href="#signal"], .nav a[href="#history"] { display: none; }
   .hero .btn, .step .btn, .act .btn { width: 100%; }
   .word { letter-spacing: 0.08em; }
+  .code code { font-size: 13.5px; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

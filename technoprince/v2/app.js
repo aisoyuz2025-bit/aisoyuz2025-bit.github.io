@@ -232,7 +232,7 @@
   }
 
   const FEE_PER_SIDE = 0.0005;
-  const BINGX_LINK = 'https://bingxdao.com/invite/NK5IC2';
+  const BINGX_LINK = 'https://bingx.com/ru/invite/NK5IC2JRR';
 
   function leverageNumber(v) {
     const m = String(v ?? '').match(/(\d+(?:[.,]\d+)?)\s*[xх×]/i);
@@ -313,7 +313,7 @@
     const perp = esc(String(signal.pair || 'пару').replace('/', '-'));
     return '<section class="act"><p class="flow-k">3 · Если берёшь сделку</p>' +
       '<a class="btn btn-primary btn-block" href="' + BINGX_LINK + '" target="_blank" rel="noopener noreferrer">Открыть эту сделку на BingX<span class="sr-only"> (откроется в новой вкладке)</span></a>' +
-      '<p class="fine">Новым: регистрация по этой ссылке и код NK5IC2 в поле Invitation code. Уже есть аккаунт: открой бессрочный ' + perp + ' и поставь лимитку по уровням выше.</p></section>';
+      '<p class="fine">Новым: регистрация по этой ссылке и код NK5IC2JRR в поле Invitation code. Уже есть аккаунт: открой бессрочный ' + perp + ' и поставь лимитку по уровням выше.</p></section>';
   }
 
   function paintCalc(box, signal, margin) {
