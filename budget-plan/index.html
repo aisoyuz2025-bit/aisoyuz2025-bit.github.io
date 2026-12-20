@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#060B16" />
     <meta
       name="description"
-      content="Калькулятор бюджета и плана дополнительного дохода: ПДН, цели 50% и 100% платежа, досрочное погашение кредита в рублях."
+      content="План выхода: простой расчёт личного бюджета, обязательных платежей и дополнительного дохода."
     />
-    <title>Калькулятор бюджета и плана дополнительного дохода</title>
+    <title>План выхода</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -16,356 +16,193 @@
       rel="stylesheet"
     />
     <link rel="icon" href="./assets/favicon-BCxTR3dB.svg" type="image/svg+xml" />
-    <script type="module" crossorigin src="./assets/index-CK4qtq54.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-wVo9UXah.css">
+    <script type="module" crossorigin src="./assets/index-_pqkAG0C.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BNNGlz_6.css">
   </head>
   <body>
     <div class="ambient" aria-hidden="true"></div>
 
     <div class="app">
-      <header class="hero">
-        <p class="badge">ЛИЧНЫЕ ФИНАНСЫ • ПЛАН ВЫХОДА</p>
-        <h1>Калькулятор бюджета и плана допдохода</h1>
-        <p class="subtitle">
-          Разбейте финансовую нагрузку на понятные шаги: оцените долю обязательных платежей, рассчитайте цель по
-          дополнительному доходу (50% → 100%) и посмотрите, сколько экономит досрочное погашение.
-        </p>
+      <header class="topbar">
+        <p class="brand">План выхода</p>
       </header>
 
-      <main>
-        <section class="card inputs-card" aria-labelledby="inputs-title">
-          <div class="section-head">
-            <p class="kicker">01 · Исходные данные</p>
-            <h2 id="inputs-title">Параметры бюджета</h2>
-            <p class="section-lead">Двигайте ползунки или введите сумму вручную — расчёт обновляется сразу.</p>
-          </div>
+      <div class="progress-wrap" aria-hidden="false">
+        <div class="progress-meta">
+          <span id="step-label">Шаг 1 из 5</span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="step-progress">
+          <span class="progress-fill" id="step-fill"></span>
+        </div>
+      </div>
 
-          <div class="fields">
-            <label class="field" for="income-range">
-              <span class="field-top">
-                <span class="field-label">Текущий чистый доход в месяц</span>
-                <span class="field-value">
-                  <input
-                    class="num-input"
-                    id="income-input"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    aria-label="Текущий чистый доход в месяц, рубли"
-                  />
-                  <span class="unit">₽</span>
-                </span>
-              </span>
-              <input id="income-range" type="range" min="20000" max="500000" step="1000" value="90000" />
-              <span class="range-scale"><span>20 000 ₽</span><span>500 000 ₽</span></span>
-            </label>
-
-            <label class="field" for="payment-range">
-              <span class="field-top">
-                <span class="field-label">Ежемесячные обязательные платежи / кредиты</span>
-                <span class="field-value">
-                  <input
-                    class="num-input"
-                    id="payment-input"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    aria-label="Ежемесячные обязательные платежи, рубли"
-                  />
-                  <span class="unit">₽</span>
-                </span>
-              </span>
-              <input id="payment-range" type="range" min="5000" max="300000" step="500" value="43000" />
-              <span class="range-scale"><span>5 000 ₽</span><span>300 000 ₽</span></span>
-            </label>
-
-            <label class="field" for="debt-range">
-              <span class="field-top">
-                <span class="field-label">Остаток долга по кредитам</span>
-                <span class="field-value">
-                  <input
-                    class="num-input"
-                    id="debt-input"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    aria-label="Остаток долга по кредитам, рубли"
-                  />
-                  <span class="unit">₽</span>
-                </span>
-              </span>
-              <input id="debt-range" type="range" min="50000" max="10000000" step="10000" value="1600000" />
-              <span class="range-scale"><span>50 000 ₽</span><span>10 000 000 ₽</span></span>
-            </label>
-
-            <label class="field" for="rate-range">
-              <span class="field-top">
-                <span class="field-label">Средняя ставка по кредитам, % годовых</span>
-                <span class="field-value">
-                  <input
-                    class="num-input num-input-rate"
-                    id="rate-input"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    aria-label="Средняя ставка по кредитам, проценты годовых"
-                  />
-                  <span class="unit">%</span>
-                </span>
-              </span>
-              <input id="rate-range" type="range" min="5" max="40" step="0.5" value="18" />
-              <span class="range-scale"><span>5%</span><span>40%</span></span>
-            </label>
-
-            <label class="field" for="hours-range">
-              <span class="field-top">
-                <span class="field-label">Свободных часов в неделю на подработку / допдоход</span>
-                <span class="field-value">
-                  <input
-                    class="num-input num-input-hours"
-                    id="hours-input"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    aria-label="Свободных часов в неделю"
-                  />
-                  <span class="unit">ч</span>
-                </span>
-              </span>
-              <input id="hours-range" type="range" min="2" max="35" step="1" value="10" />
-              <span class="range-scale"><span>2 ч</span><span>35 ч</span></span>
-            </label>
-          </div>
+      <main class="stage" id="stage">
+        <section class="screen is-active" data-step="1" aria-labelledby="step1-title">
+          <p class="kicker">Старт</p>
+          <h1 id="step1-title">Личный план выхода из финансового минуса</h1>
+          <p class="lead">
+            За 30 секунд посчитаешь, сколько нужно дополнительного дохода, чтобы закрыть обязательные платежи и перестать
+            отдавать всю зарплату на долги.
+          </p>
+          <ul class="gains">
+            <li>Сколько денег остаётся на жизнь после платежей</li>
+            <li>Какую сумму в месяц нужно добавить, чтобы стало легче</li>
+            <li>На сколько быстрее закроется долг, если платить сверху</li>
+          </ul>
+          <button class="btn btn-primary btn-xl" id="start-btn" type="button">Начать расчёт →</button>
         </section>
 
-        <section class="card snapshot-card" aria-labelledby="snapshot-title">
-          <div class="section-head">
-            <p class="kicker">02 · Нагрузка</p>
-            <h2 id="snapshot-title">Долговая нагрузка и остаток бюджета</h2>
-          </div>
+        <section class="screen" data-step="2" aria-labelledby="step2-title" hidden>
+          <p class="kicker">Доход и платежи</p>
+          <h2 id="step2-title">Сколько приходит и сколько уходит</h2>
 
-          <div class="snapshot-grid">
-            <article class="metric">
-              <p class="metric-label">ПДН — платежи / доход</p>
-              <p class="metric-value" id="pdn-value">0%</p>
-              <div class="status-row">
-                <span class="status-badge" id="pdn-badge">—</span>
-                <span class="status-hint" id="pdn-hint"></span>
-              </div>
-              <div class="progress" role="progressbar" aria-labelledby="snapshot-title" aria-valuemin="0" aria-valuemax="100" id="pdn-progress">
-                <span class="progress-fill" id="pdn-fill"></span>
-                <span class="progress-mark mark-30" title="30%"></span>
-                <span class="progress-mark mark-45" title="45%"></span>
-              </div>
-              <p class="progress-legend">
-                <span>Комфортная &lt;30%</span>
-                <span>Повышенная 30–45%</span>
-                <span>Высокая &gt;45%</span>
-              </p>
-            </article>
-
-            <article class="metric metric-remain">
-              <p class="metric-label">Остаток на жизнь после обязательных платежей</p>
-              <p class="metric-value gold" id="remain-value">0 ₽</p>
-              <p class="metric-note" id="remain-note">Сумма, которая остаётся семье на повседневные расходы.</p>
-            </article>
-          </div>
-        </section>
-
-        <section class="roadmap" aria-labelledby="roadmap-title">
-          <div class="section-head section-head-plain">
-            <p class="kicker">03 · Дорожная карта</p>
-            <h2 id="roadmap-title">50% → 100% → Капитал</h2>
-            <p class="section-lead">
-              Цель дополнительного дохода считается от текущего обязательного платежа и ваших свободных часов.
-            </p>
-          </div>
-
-          <div class="roadmap-grid">
-            <article class="card stage-card">
-              <p class="stage-index">Этап 1</p>
-              <h3>Снять давление (50% платежа)</h3>
-              <p class="stage-copy">Первая цель — закрыть дополнительным доходом половину ежемесячного платежа.</p>
-              <dl class="stage-stats">
-                <div>
-                  <dt>В месяц</dt>
-                  <dd id="s1-month">0 ₽</dd>
-                </div>
-                <div>
-                  <dt>В неделю</dt>
-                  <dd id="s1-week">0 ₽</dd>
-                </div>
-                <div>
-                  <dt>Ставка в час</dt>
-                  <dd id="s1-hour">0 ₽</dd>
-                </div>
-              </dl>
-            </article>
-
-            <article class="card stage-card stage-card-mid">
-              <p class="stage-index">Этап 2</p>
-              <h3>Перекрыть утечку полностью (100% платежа)</h3>
-              <p class="stage-copy">Дополнительный доход полностью покрывает обязательный платёж.</p>
-              <dl class="stage-stats">
-                <div>
-                  <dt>В месяц</dt>
-                  <dd id="s2-month">0 ₽</dd>
-                </div>
-                <div>
-                  <dt>В неделю</dt>
-                  <dd id="s2-week">0 ₽</dd>
-                </div>
-                <div>
-                  <dt>Ставка в час</dt>
-                  <dd id="s2-hour">0 ₽</dd>
-                </div>
-              </dl>
-              <p class="stage-foot">
-                Основная зарплата, которая освобождается для семьи:
-                <strong id="s2-freed">0 ₽</strong>
-              </p>
-            </article>
-
-            <article class="card stage-card stage-card-gold">
-              <p class="stage-index gold-text">Этап 3</p>
-              <h3>Подушка и свободный рост</h3>
-              <p class="stage-copy">После закрытия долга платёж превращается в ежемесячный профицит и базу для резерва.</p>
-              <dl class="stage-stats">
-                <div>
-                  <dt>Подушка на 3 месяца обязательных расходов</dt>
-                  <dd id="s3-fund" class="gold-text">0 ₽</dd>
-                </div>
-                <div>
-                  <dt>Профицит в месяц после закрытия долга</dt>
-                  <dd id="s3-surplus" class="gold-text">0 ₽</dd>
-                </div>
-              </dl>
-            </article>
-          </div>
-        </section>
-
-        <section class="card simulator-card" aria-labelledby="sim-title">
-          <div class="section-head">
-            <p class="kicker">04 · Досрочное погашение</p>
-            <h2 id="sim-title">Симулятор ускоренного закрытия кредита</h2>
-            <p class="section-lead">
-              Аннуитетный расчёт: каждый месяц сначала начисляются проценты на остаток, затем платёж уменьшает долг.
-            </p>
-          </div>
-
-          <label class="field extra-field" for="extra-range">
-            <span class="field-top">
-              <span class="field-label">Дополнительный платёж в досрочное погашение в месяц</span>
+          <div class="field">
+            <div class="field-top">
+              <label for="income-range">Сколько приходит на руки в месяц</label>
               <span class="field-value">
-                <input
-                  class="num-input"
-                  id="extra-input"
-                  inputmode="decimal"
-                  autocomplete="off"
-                  aria-label="Дополнительный платёж в месяц, рубли"
-                />
-                <span class="unit">₽</span>
+                <input class="num-input" id="income-input" inputmode="decimal" autocomplete="off" aria-label="Доход в месяц, рубли" />
+                <span>₽</span>
               </span>
-            </span>
-            <input id="extra-range" type="range" min="0" max="150000" step="500" value="15000" />
-            <span class="range-scale"><span>0 ₽</span><span>150 000 ₽</span></span>
-          </label>
-
-          <div class="warning" id="payoff-warning" hidden></div>
-
-          <div class="compare-grid" id="compare-grid">
-            <article class="compare-card">
-              <p class="compare-kicker">Срок закрытия кредита</p>
-              <div class="compare-pair">
-                <div>
-                  <span>Базовый график</span>
-                  <strong id="term-base">—</strong>
-                  <em id="term-base-sub"></em>
-                </div>
-                <div>
-                  <span>С доплатой</span>
-                  <strong id="term-fast">—</strong>
-                  <em id="term-fast-sub"></em>
-                </div>
-              </div>
-              <p class="delta" id="term-delta">Быстрее на —</p>
-            </article>
-
-            <article class="compare-card">
-              <p class="compare-kicker">Переплата по процентам</p>
-              <div class="compare-pair">
-                <div>
-                  <span>Базовый график</span>
-                  <strong id="interest-base">—</strong>
-                </div>
-                <div>
-                  <span>С доплатой</span>
-                  <strong id="interest-fast">—</strong>
-                </div>
-              </div>
-              <p class="delta" id="interest-delta">Экономия — на процентах</p>
-            </article>
-          </div>
-
-          <div class="charts" id="charts">
-            <figure class="chart-block">
-              <figcaption>Срок погашения, месяцы</figcaption>
-              <div class="bars" id="term-chart"></div>
-            </figure>
-            <figure class="chart-block">
-              <figcaption>Переплата по процентам</figcaption>
-              <div class="bars" id="interest-chart"></div>
-            </figure>
-          </div>
-        </section>
-
-        <section class="checklist" aria-labelledby="check-title">
-          <div class="section-head section-head-plain">
-            <p class="kicker">05 · Дисциплина</p>
-            <div class="check-head">
-              <h2 id="check-title">4 шага финансовой дисциплины</h2>
-              <p class="check-count" id="check-count">0/4</p>
             </div>
-            <div class="progress check-progress" aria-hidden="true">
-              <span class="progress-fill" id="check-fill"></span>
+            <input id="income-range" type="range" min="20000" max="500000" step="1000" value="90000" />
+            <div class="presets" data-presets="income">
+              <button type="button" data-value="60000">60 000 ₽</button>
+              <button type="button" data-value="90000">90 000 ₽</button>
+              <button type="button" data-value="150000">150 000 ₽</button>
             </div>
           </div>
 
-          <div class="check-grid" id="check-grid">
-            <button class="card check-card" type="button" data-step="0" aria-pressed="false">
-              <span class="check-box" aria-hidden="true"></span>
-              <span class="check-text">Зафиксировать точную ежемесячную утечку и все подписки/платежи.</span>
-            </button>
-            <button class="card check-card" type="button" data-step="1" aria-pressed="false">
-              <span class="check-box" aria-hidden="true"></span>
-              <span class="check-text">Сформировать минимальную подушку безопасности (от 1 месяца обязательных расходов).</span>
-            </button>
-            <button class="card check-card" type="button" data-step="2" aria-pressed="false">
-              <span class="check-box" aria-hidden="true"></span>
-              <span class="check-text"
-                >Подобрать понятный и контролируемый источник дополнительного дохода (навык, фриланс, подработка,
-                самозанятость) на первую цель 50% платежа.</span
-              >
-            </button>
-            <button class="card check-card" type="button" data-step="3" aria-pressed="false">
-              <span class="check-box" aria-hidden="true"></span>
-              <span class="check-text"
-                >Направлять высвобождающиеся средства на досрочное погашение самых дорогих кредитов и сбережения.</span
-              >
-            </button>
+          <div class="field">
+            <div class="field-top">
+              <label for="payment-range">Сколько уходит на кредиты и обязательные платежи</label>
+              <span class="field-value">
+                <input class="num-input" id="payment-input" inputmode="decimal" autocomplete="off" aria-label="Обязательные платежи в месяц, рубли" />
+                <span>₽</span>
+              </span>
+            </div>
+            <input id="payment-range" type="range" min="5000" max="300000" step="500" value="43000" />
+            <div class="presets" data-presets="payment">
+              <button type="button" data-value="25000">25 000 ₽</button>
+              <button type="button" data-value="43000">43 000 ₽</button>
+              <button type="button" data-value="60000">60 000 ₽</button>
+            </div>
+          </div>
+
+          <article class="result-card">
+            <p class="result-line">
+              На жизнь остаётся: <strong id="remain-value">47 000 ₽</strong>
+              · платежи забирают <strong id="share-value">48%</strong> дохода
+            </p>
+            <span class="status-badge" id="load-badge">Тяжело</span>
+          </article>
+        </section>
+
+        <section class="screen" data-step="3" aria-labelledby="step3-title" hidden>
+          <p class="kicker">Остаток долга</p>
+          <h2 id="step3-title">Сколько ещё осталось закрыть</h2>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="debt-range">Сколько всего осталось отдать по кредитам</label>
+              <span class="field-value">
+                <input class="num-input" id="debt-input" inputmode="decimal" autocomplete="off" aria-label="Остаток долга, рубли" />
+                <span>₽</span>
+              </span>
+            </div>
+            <input id="debt-range" type="range" min="50000" max="10000000" step="10000" value="1600000" />
+            <div class="presets" data-presets="debt">
+              <button type="button" data-value="500000">500 тыс</button>
+              <button type="button" data-value="1000000">1 млн</button>
+              <button type="button" data-value="1600000">1.6 млн</button>
+              <button type="button" data-value="3000000">3 млн</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="rate-range">Средний процент в год</label>
+              <span class="field-value">
+                <input class="num-input num-input-rate" id="rate-input" inputmode="decimal" autocomplete="off" aria-label="Средний процент в год" />
+                <span>%</span>
+              </span>
+            </div>
+            <input id="rate-range" type="range" min="5" max="40" step="0.5" value="18" />
+            <p class="hint">Если не помнишь точно — оставь 18%</p>
           </div>
         </section>
 
-        <section class="card copy-card">
-          <div>
-            <h2>Личный план в одном сообщении</h2>
-            <p class="section-lead">Скопируйте ПДН, цели 50% и 100% и экономию на досрочном погашении.</p>
+        <section class="screen" data-step="4" aria-labelledby="step4-title" hidden>
+          <p class="kicker">Твой план</p>
+          <h2 id="step4-title">Три ступени, чтобы стало легче</h2>
+
+          <article class="step-card">
+            <p class="step-card-kicker">Ступень 1 · снять половину нагрузки</p>
+            <p class="step-card-sum" id="s1-month">+21 500 ₽/мес</p>
+            <p class="step-card-note">около <span id="s1-day">720 ₽</span> в день — покрываешь половину платежа, дышать становится вдвое легче.</p>
+          </article>
+
+          <article class="step-card">
+            <p class="step-card-kicker">Ступень 2 · закрыть платёж целиком</p>
+            <p class="step-card-sum" id="s2-month">+43 000 ₽/мес</p>
+            <p class="step-card-note">около <span id="s2-day">1 430 ₽</span> в день — вся основная зарплата остаётся семье.</p>
+          </article>
+
+          <article class="step-card step-card-gold">
+            <p class="step-card-kicker">Ступень 3 · ускорение и экономия</p>
+            <div class="field field-tight">
+              <div class="field-top">
+                <label for="extra-range">Если докидывать сверху каждый месяц</label>
+                <span class="field-value">
+                  <input class="num-input" id="extra-input" inputmode="decimal" autocomplete="off" aria-label="Доплата сверху каждый месяц, рубли" />
+                  <span>₽</span>
+                </span>
+              </div>
+              <input id="extra-range" type="range" min="0" max="150000" step="500" value="15000" />
+            </div>
+            <p class="save-line" id="save-time">Закроешь быстрее на <strong>19 мес.</strong></p>
+            <p class="save-line" id="save-money">Сэкономишь <strong>278 321 ₽</strong> на процентах</p>
+            <p class="warning" id="payoff-warning" hidden></p>
+          </article>
+        </section>
+
+        <section class="screen" data-step="5" aria-labelledby="step5-title" hidden>
+          <p class="kicker">Итог</p>
+          <h2 id="step5-title">4 простых правила и твой план</h2>
+
+          <div class="rules" id="rules">
+            <button class="rule" type="button" data-step="0" aria-pressed="false">
+              <span class="check-box" aria-hidden="true"></span>
+              <span>Записывать все обязательные платежи</span>
+            </button>
+            <button class="rule" type="button" data-step="1" aria-pressed="false">
+              <span class="check-box" aria-hidden="true"></span>
+              <span>Не брать новые кредиты на закрытие старых</span>
+            </button>
+            <button class="rule" type="button" data-step="2" aria-pressed="false">
+              <span class="check-box" aria-hidden="true"></span>
+              <span>Искать понятный дополнительный доход: подработка или навык</span>
+            </button>
+            <button class="rule" type="button" data-step="3" aria-pressed="false">
+              <span class="check-box" aria-hidden="true"></span>
+              <span>Откладывать часть свободных денег в подушку</span>
+            </button>
           </div>
-          <button class="copy-btn" id="copy-btn" type="button">Скопировать мой расчёт</button>
+
+          <button class="btn btn-primary" id="copy-btn" type="button">Скопировать мой план</button>
+          <p class="disclaimer">
+            Калькулятор показывает ориентировочный расчёт личного бюджета и не является финансовой рекомендацией или
+            гарантией дохода.
+          </p>
         </section>
       </main>
 
-      <footer class="footer">
-        Расчёты носят ориентировочный информационный характер; уточняйте точный график платежей в вашем банке.
-      </footer>
+      <nav class="nav" id="nav" hidden>
+        <button class="btn btn-ghost" id="back-btn" type="button">Назад</button>
+        <button class="btn btn-primary" id="next-btn" type="button">Дальше →</button>
+      </nav>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden>Расчёт скопирован</div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>План скопирован ✓</div>
 
   </body>
 </html>
