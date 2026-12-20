@@ -165,7 +165,8 @@ h2{font-size:clamp(26px,5.4vw,38px);line-height:1.12;letter-spacing:-.025em;font
 .wal{padding:11px 12px;border-radius:13px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
 .wal-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wal-h span{font-size:12px;font-weight:700;color:#C9CCD4}
-.wal code{display:block;margin-top:7px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#A5A9B4;word-break:break-all;line-height:1.5}
+.wal code{display:block;margin-top:7px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#A5A9B4;word-break:break-all;overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:420px){.wal code{font-size:10px;letter-spacing:-.01em}}
 .warn{margin-top:12px;font-size:12px;color:var(--mut)}
 
 /* drawer */
