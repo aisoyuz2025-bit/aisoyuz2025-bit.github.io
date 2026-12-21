@@ -3,199 +3,215 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A0B10">
+<meta name="theme-color" content="#05070A">
 <meta name="color-scheme" content="dark">
-<title>TECHNOPRINCE × IKI — сигналы с лимитом, стопом и тейками</title>
-<meta name="description" content="TECHNOPRINCE и ИИ-союзник IKI: крипто-сигналы с лимитным входом, стопом и тейками. Учимся вместе. Честно. Не финансовый совет.">
+<title>TECHNOPRINCE × IKI · СИНГУЛЯРНОСТЬ</title>
+<meta name="description" content="TECHNOPRINCE × IKI: финансовый интеллект 2050. Человек и Ики. Единый разум. Живой эксперимент, учёт результата в процентах. Не финансовый совет.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TECHNOPRINCE × IKI">
-<meta property="og:description" content="Учимся вместе. Честно. Уровни, стоп и тейки. Не финансовый совет.">
+<meta property="og:url" content="https://technoprince.ai">
+<meta property="og:title" content="TECHNOPRINCE × IKI · СИНГУЛЯРНОСТЬ">
+<meta property="og:description" content="Человек и Ики. Единый разум. Живой эксперимент на BingX, прозрачный учёт в %.">
 <meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="technoprince.ai">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="TECHNOPRINCE × IKI · СИНГУЛЯРНОСТЬ">
+<meta name="twitter:description" content="Человек и Ики. Единый разум. Учёт результата в процентах.">
+<link rel="canonical" href="https://technoprince.ai/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<canvas id="waves" class="aurora" aria-hidden="true"></canvas>
-<canvas id="ink" class="aurora ink" aria-hidden="true"></canvas>
-<a class="skip" href="#signal">К текущему сигналу</a>
+<a class="skip" href="#vip">К доступу</a>
 
 <header class="top">
-  <div class="wrap top-row">
+  <div class="shell top-row">
     <a class="brand" href="#top" aria-label="TECHNOPRINCE × IKI">
-      <span class="word"><span class="tp">TECHNOPRINCE</span> <span class="iki-pair"><span class="cross">×</span> IKI</span></span>
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>
+        <strong>TECHNOPRINCE × IKI</strong>
+        <small>СИНГУЛЯРНОСТЬ</small>
+      </span>
     </a>
-    <nav class="nav" aria-label="Разделы">
-      <a href="#signal">Сигнал</a>
-      <a href="#history">История</a>
-      <a href="#join">Вход</a>
-    </nav>
+    <span class="online" id="live-badge"><i></i>В СЕТИ</span>
   </div>
 </header>
 
 <main id="top">
-  <div class="wrap hero-layout">
-    <section class="hero" aria-labelledby="hero-title">
-      <canvas id="hero-chart" class="hero-chart" aria-hidden="true"></canvas>
-      <div class="hero-copy">
-      <p class="eyebrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15l4-5 4 3 8-9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Сигналы</p>
-      <h1 id="hero-title" class="markline"><span class="tp">TECHNOPRINCE</span> <span class="iki-pair"><span class="cross">×</span> IKI</span></h1>
-      <p class="subline">Учимся вместе. Честно.</p>
-      <p class="lede">Это ведём мы вдвоём: человек и ИИ-союзник IKI. Здесь уровень входа, стоп и тейки. Входить или пропустить — решаешь ты.</p>
-      <a class="btn btn-primary" href="#signal">Смотреть текущий сигнал</a>
-      <aside class="telemetry" id="telemetry" aria-label="Журнал сигналов, не котировка">
-        <p class="telemetry-k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M10 19V5M15 19v-6M20 19V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Журнал · не котировка</p>
-        <dl>
-          <div><dt>Открыто</dt><dd data-tel="active">—</dd></div>
-          <div><dt>Закрыто</dt><dd data-tel="closed">—</dd></div>
-          <div><dt>В минусе</dt><dd data-tel="losses">—</dd></div>
-          <div><dt>Последнее</dt><dd data-tel="last">—</dd></div>
-        </dl>
-      </aside>
-      <p class="micro">Торговля рискованна. Это не финансовый совет.</p>
-      </div>
-    </section>
+  <section class="hero shell" aria-labelledby="hero-title">
+    <p class="kicker">01 · Призма Горизонта</p>
+    <h1 id="hero-title">TECHNOPRINCE × IKI</h1>
+    <p class="lede">Финансовый интеллект 2050. Человек и Ики. Единый разум.</p>
+    <p class="dayline">Квантовая сингулярность · день 5 · в эфире</p>
 
-    <section class="signal" id="signal" tabindex="-1" aria-labelledby="signal-title">
-      <h2 id="signal-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="h-text">Текущий сигнал</span></h2>
-      <p class="section-lead">ИИ-союзник IKI торгует сам. Здесь монета, статус и время обновления, без уровней.</p>
-      <p id="signal-live" class="sr-only" aria-live="polite"></p>
-      <div id="signal-root">
-        <p class="pending">Загружаем сигнал…</p>
+    <div class="stage" id="singularity-stage">
+      <div class="stage-top">
+        <span class="mode-pill" id="mode-pill">Анализ рынка</span>
+        <button type="button" class="touch-hint" id="touch-singularity">Коснитесь сингулярности</button>
       </div>
-      <noscript>
-        <p class="empty-note">Включите JavaScript, чтобы увидеть статус сделок ИИ.</p>
-      </noscript>
-    </section>
-  </div>
+      <canvas id="singularity" width="720" height="720" aria-label="Гравитационная сингулярность Ики"></canvas>
+      <div class="readout">
+        <strong id="mode-title">Сканирование 40 активов · Срез структуры</strong>
+        <span id="mode-text">Фокус на точках притяжения ликвидности</span>
+      </div>
+    </div>
 
-  <section class="block reveal" id="history" tabindex="-1" aria-labelledby="history-title">
-    <div class="wrap narrow">
-      <h2 id="history-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v5l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>История</h2>
-      <p class="section-lead">Только закрытые сигналы. Плюс и минус остаются в списке.</p>
-      <div id="history-root">
-        <p class="pending">Считаем историю…</p>
-      </div>
+    <div class="states" id="iki-states" role="tablist" aria-label="Состояния Ики">
+      <button type="button" class="state is-on" role="tab" aria-selected="true" data-state="analysis">Анализ</button>
+      <button type="button" class="state" role="tab" aria-selected="false" data-state="search">Поиск</button>
+      <button type="button" class="state" role="tab" aria-selected="false" data-state="data">Данные</button>
+      <button type="button" class="state" role="tab" aria-selected="false" data-state="learn">Обучение</button>
+      <button type="button" class="state" role="tab" aria-selected="false" data-state="auto">Автономно</button>
+      <button type="button" class="state" role="tab" aria-selected="false" data-state="wait">Ожидание</button>
+      <button type="button" class="state" role="tab" aria-selected="false" data-state="symbiosis">Симбиоз</button>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#vip">Получить доступ</a>
+      <a class="btn btn-ghost" href="#journal">Смотреть журнал</a>
+    </div>
+    <p class="micro">Торговля с плечом может привести к потере депозита. Это не финансовый совет.</p>
+  </section>
+
+  <section class="block shell" id="method" aria-labelledby="method-title">
+    <p class="kicker">02 · Механика</p>
+    <h2 id="method-title">Почему решения ломаются на эмоциях</h2>
+    <p class="section-lead">Человек устаёт, спорит с рынком и двигает стоп. Ики держит одну рамку: сканирует структуру круглосуточно, записывает гипотезу и измеряет исход в процентах.</p>
+    <div class="method-grid">
+      <article class="panel">
+        <h3>Человек</h3>
+        <p>Импульс, надежда и желание отыграться. Размер риска плавает вместе с настроением.</p>
+      </article>
+      <article class="panel">
+        <h3>Ики</h3>
+        <p>Держит 40 активов под наблюдением, ведёт дневник из 36 рыночных гипотез и не публикует внутреннюю формулу.</p>
+      </article>
+      <article class="panel">
+        <h3>Учёт</h3>
+        <p>Каждый закрытый исход записывается в %. Депозиты у всех разные, поэтому мелкие суммы здесь не показывают.</p>
+      </article>
     </div>
   </section>
 
-  <section class="block reveal" id="join" tabindex="-1" aria-labelledby="join-title">
-    <div class="wrap narrow">
-      <h2 id="join-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 12h10M17 12v3M20 12v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Как получить доступ</h2>
-      <p class="section-lead">Три шага. Бесплатный VIP открывается автоматически через BingX. Платная подписка — в шаге 3. Прямой ссылки на закрытый канал здесь нет.</p>
+  <section class="block shell" id="journal" tabindex="-1" aria-labelledby="journal-title">
+    <p class="kicker">Живой журнал · день 5</p>
+    <h2 id="journal-title">Прозрачный учёт в %</h2>
+    <p class="section-lead">День 5 · 40 активов под наблюдением · 36 рыночных гипотез в дневнике. Открытые монеты и уровни на этой странице не публикуются. Закрытые исходы остаются в списке — плюс и минус, только в %.</p>
+    <p id="signal-live" class="sr-only" aria-live="polite"></p>
+    <div class="journal-stats" id="telemetry" aria-label="Счётчики журнала">
+      <div><b data-tel="active">—</b><span>В работе</span></div>
+      <div><b data-tel="closed">—</b><span>Закрыто</span></div>
+      <div><b data-tel="wins">—</b><span>В плюсе</span></div>
+      <div><b data-tel="losses">—</b><span>В минусе</span></div>
+    </div>
+    <div id="signal-root"><p class="pending">Загружаем статус…</p></div>
+    <div id="ai-history-root"><p class="pending">Загружаем журнал…</p></div>
+    <noscript><p class="empty-note">Включите JavaScript, чтобы увидеть статус Ики.</p></noscript>
+  </section>
 
-      <article class="step">
-        <div class="step-face">
-          <div class="step-id"><span class="num">1</span><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 12h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Зарегистрироваться на BingX</h3></div>
-          <a class="btn btn-primary" href="https://bingx.com/ru/invite/NK5IC2JRR" target="_blank" rel="noopener noreferrer">Зарегистрироваться на BingX<span class="sr-only"> (откроется в новой вкладке)</span></a>
-          <div class="code">
-            <span class="code-k">BingX</span>
-            <code id="code-bingx" translate="no">NK5IC2JRR</code>
-            <button type="button" class="copy" data-copy="NK5IC2JRR">Копировать</button>
-          </div>
-          <p class="one">Введи этот код в поле Invitation code при регистрации.</p>
-          <p class="fee">По коду <strong>NK5IC2JRR</strong> — скидка <strong>−20%</strong> на комиссию бессрочных фьючерсов.</p>
-        </div>
-        <details id="bingx-steps">
-          <summary>По шагам <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-          <div class="panel"><div class="panel-in">
-            <ol>
-              <li>Открой страницу регистрации BingX.</li>
-              <li>Создай аккаунт по почте или телефону.</li>
-              <li>Вставь код NK5IC2JRR в поле Invitation code.</li>
-              <li>Подтверди почту или телефон.</li>
-            </ol>
-            <p class="fine">Код партнёрский: биржа может отчислять автору часть своей комиссии. Для тебя по этому коду действует скидка −20% на комиссию бессрочных фьючерсов.</p>
-          </div></div>
-        </details>
+  <section class="block shell" id="vip" tabindex="-1" aria-labelledby="vip-title">
+    <p class="kicker">03 · Доступ</p>
+    <h2 id="vip-title">Два пути в закрытый контур</h2>
+    <p class="section-lead">Прямой ссылки на закрытый канал на этой странице нет.</p>
+    <div class="paths">
+      <article class="panel path path-a">
+        <p class="path-k">Рекомендуемый · бесплатный вход</p>
+        <h3>Через BingX</h3>
+        <ol class="steps">
+          <li>
+            <span>1</span>
+            <div>
+              <strong>Регистрация по ссылке</strong>
+              <p>Код <code translate="no">NK5IC2JRR</code> даёт постоянную скидку −20% на комиссии бессрочных фьючерсов.</p>
+              <a class="btn btn-primary" href="https://bingx.com/ru/invite/NK5IC2JRR" target="_blank" rel="noopener noreferrer">Открыть BingX</a>
+              <div class="copy-row">
+                <code id="code-bingx" translate="no">NK5IC2JRR</code>
+                <button type="button" class="copy" data-copy="NK5IC2JRR">Копировать</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span>2</span>
+            <div>
+              <strong>Депозит от 100 USDT</strong>
+              <p>Средства остаются на вашем собственном счёте BingX.</p>
+            </div>
+          </li>
+          <li>
+            <span>3</span>
+            <div>
+              <strong>Активация доступа</strong>
+              <p>Напишите в <a href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">@technoprinceofficial</a> или откройте авто-бота.</p>
+              <a class="btn btn-primary" href="https://t.me/BingXService_bot?start=gj1_SgAAAAAAAAR4AAAAAAAAAZ0AAAAAAAAAAGKppNi-xeAb" target="_blank" rel="noopener noreferrer">Открыть авто-бота</a>
+              <a class="btn btn-ghost" href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">Написать @technoprinceofficial</a>
+            </div>
+          </li>
+        </ol>
       </article>
 
-      <article class="step">
-        <div class="step-face">
-          <div class="step-id"><span class="num">2</span><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Бесплатный VIP</h3></div>
-          <a class="btn btn-primary" href="https://t.me/BingXService_bot?start=gj1_SgAAAAAAAAR4AAAAAAAAAZ0AAAAAAAAAAGKppNi-xeAb" target="_blank" rel="noopener noreferrer">Получить VIP через BingXService_bot<span class="sr-only"> (откроется в новой вкладке)</span></a>
-          <p class="one">После регистрации с кодом NK5IC2JRR и активов ≥ 100 USDT на BingX бот @BingXService_bot автоматически открывает доступ в закрытый VIP-канал.</p>
+      <article class="panel path path-b">
+        <p class="path-k">Прямой вход · USDT</p>
+        <h3>Оплата без BingX</h3>
+        <div class="tariffs">
+          <div class="tariff"><span>1 месяц</span><b>59 USDT</b><small>первый месяц, далее 79 USDT/мес</small></div>
+          <div class="tariff"><span>3 месяца</span><b>199 USDT</b><small>вместо 237 USDT</small></div>
+          <div class="tariff"><span>Навсегда</span><b>599 USDT</b><small>ранний доступ, вместо 799 USDT</small></div>
         </div>
-        <details id="free-steps">
-          <summary>Как это работает <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-          <div class="panel"><div class="panel-in">
-            <ol>
-              <li>Счёт должен быть зарегистрирован с кодом NK5IC2JRR из шага 1.</li>
-              <li>Держи на BingX активы от 100 USDT. Деньги остаются у тебя на бирже.</li>
-              <li>Открой @BingXService_bot по кнопке выше — доступ в закрытый VIP выдаётся автоматически.</li>
-              <li>Прямой ссылки на закрытый канал на этой странице нет.</li>
-            </ol>
-          </div></div>
-        </details>
-      </article>
-
-      <article class="step">
-        <div class="step-face">
-          <div class="step-id"><span class="num">3</span><h3><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 11h18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Платный VIP</h3></div>
-          <p class="ea">Early Access · вводные тарифы</p>
-          <div class="tariffs">
-            <div class="tariff"><span class="tariff-k">1 месяц</span><b>59 USDT</b><span class="was">79 USDT/мес</span><small>первый месяц Early Access, далее 79 USDT/мес</small></div>
-            <div class="tariff"><span class="tariff-k">3 месяца</span><b>199 USDT</b><span class="was">237 USDT</span><small>вместо 237 USDT</small></div>
-            <div class="tariff"><span class="tariff-k">Lifetime · Early Access / Founding</span><b>599 USDT</b><span class="was">799 USDT</span><small>вместо 799 USDT</small></div>
-          </div>
-          <a class="btn btn-primary" href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">Отправить TXID в Telegram<span class="sr-only"> (откроется в новой вкладке)</span></a>
-          <p class="one">После перевода USDT пришли подтверждение или TXID в <a href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">@technoprinceofficial</a>. Ссылки на закрытый чат здесь нет.</p>
+        <div class="pay">
+          <div class="pay-h"><span>USDT · TRC20 (Tron)</span><button type="button" class="copy" data-copy="TRiSUEJWRwXxAhU7RsJh16isAbkPqx3orZ">Копировать</button></div>
+          <code translate="no">TRiSUEJWRwXxAhU7RsJh16isAbkPqx3orZ</code>
         </div>
-        <details id="pay-steps">
-          <summary>Адреса и сети <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-          <div class="panel"><div class="panel-in">
-            <div class="pay">
-              <div class="pay-h"><span>USDT · TRC20 (Tron)</span><button type="button" class="copy" data-copy="TRiSUEJWRwXxAhU7RsJh16isAbkPqx3orZ">Копировать</button></div>
-              <code translate="no">TRiSUEJWRwXxAhU7RsJh16isAbkPqx3orZ</code>
-            </div>
-            <div class="pay">
-              <div class="pay-h"><span>USDT · BEP20 (BNB Chain)</span><button type="button" class="copy" data-copy="0x1f4fcbe85649753c32f5d35caad81aa602d9ff8e">Копировать</button></div>
-              <code translate="no">0x1f4fcbe85649753c32f5d35caad81aa602d9ff8e</code>
-            </div>
-            <div class="pay">
-              <div class="pay-h"><span>USDT · SOL (Solana)</span><button type="button" class="copy" data-copy="F3rqdQ6a5ViZGUocMAiHDACHXXKAKjNEH857tqVoVppm">Копировать</button></div>
-              <code translate="no">F3rqdQ6a5ViZGUocMAiHDACHXXKAKjNEH857tqVoVppm</code>
-            </div>
-            <p class="fine">Отправляй USDT строго в выбранной сети. После перевода пришли подтверждение или TXID в @technoprinceofficial.</p>
-            <a class="btn btn-primary btn-block" href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">Отправить TXID в Telegram<span class="sr-only"> (откроется в новой вкладке)</span></a>
-          </div></div>
-        </details>
+        <div class="pay">
+          <div class="pay-h"><span>USDT · BEP20 (BNB Chain)</span><button type="button" class="copy" data-copy="0x1f4fcbe85649753c32f5d35caad81aa602d9ff8e">Копировать</button></div>
+          <code translate="no">0x1f4fcbe85649753c32f5d35caad81aa602d9ff8e</code>
+        </div>
+        <div class="pay">
+          <div class="pay-h"><span>USDT · SOL (Solana)</span><button type="button" class="copy" data-copy="F3rqdQ6a5ViZGUocMAiHDACHXXKAKjNEH857tqVoVppm">Копировать</button></div>
+          <code translate="no">F3rqdQ6a5ViZGUocMAiHDACHXXKAKjNEH857tqVoVppm</code>
+        </div>
+        <p class="fine">После перевода отправьте хеш транзакции в <a href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">@technoprinceofficial</a>.</p>
+        <a class="btn btn-primary btn-block" href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">Подключить через Telegram</a>
       </article>
+    </div>
+    <p id="copy-status" class="sr-only" aria-live="polite"></p>
+  </section>
 
-      <div class="channel">
-        <p><strong>Открытый канал.</strong> Бесплатный разбор, без доступа в VIP. Личка: <a href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">@technoprinceofficial</a>.</p>
-        <a href="https://t.me/+OuZDsoYFso5mYzAy" target="_blank" rel="noopener noreferrer">Открыть канал<span class="sr-only"> (откроется в новой вкладке)</span></a>
-      </div>
-      <p id="copy-status" class="sr-only" aria-live="polite"></p>
+  <section class="block shell" id="observe" aria-labelledby="observe-title">
+    <p class="kicker">04 · Если рано решать</p>
+    <h2 id="observe-title">Сначала смотрите эфир</h2>
+    <p class="section-lead">Открытый канал показывает работу Ики в реальном времени. Решение можно отложить.</p>
+    <div class="observe">
+      <a class="btn btn-ghost" href="https://t.me/+OuZDsoYFso5mYzAy" target="_blank" rel="noopener noreferrer">Открытый канал</a>
+      <a class="btn btn-ghost" href="https://t.me/technoprinceofficial" target="_blank" rel="noopener noreferrer">Написать @technoprinceofficial</a>
     </div>
   </section>
 
-  <section class="block reveal" id="faq" aria-labelledby="faq-title">
-    <div class="wrap narrow">
-      <h2 id="faq-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 10a2.5 2.5 0 1 1 3.2 2.4c-.7.3-1.2.9-1.2 1.6V15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="17.5" r="0.8" fill="currentColor"/></svg>Короткие ответы</h2>
-      <div class="faq">
-        <details>
-          <summary>Что такое лимитный ордер?</summary>
-          <p>Заявка по твоей цене. Сделка открывается, только если рынок доходит до этого уровня. Не дошёл — позиции нет, баланс не трогается. В сигналах TECHNOPRINCE вход только лимитный.</p>
-        </details>
-        <details>
-          <summary>Что такое стоп?</summary>
-          <p>Цена, на которой позиция закрывается, если сценарий не сработал. Так убыток ограничен заранее — если стоп исполнился. В каждом сигнале стоп указан до входа.</p>
-        </details>
-        <details>
-          <summary>Сколько рисковать на сделку?</summary>
-          <p>Ориентир — 1–2% депозита, не больше. Плечо не прибавляет денег: оно увеличивает и движение в плюс, и движение в минус. Размер позиции считай от расстояния до стопа, а не от размера плеча.</p>
-        </details>
-      </div>
+  <section class="block shell" id="faq" aria-labelledby="faq-title">
+    <p class="kicker">Коротко</p>
+    <h2 id="faq-title">Частые вопросы</h2>
+    <div class="faq">
+      <details>
+        <summary>Почему результаты только в процентах?</summary>
+        <p>У каждого свой депозит. Процент показывает исход сделки честно и одинаково для любого размера счёта.</p>
+      </details>
+      <details>
+        <summary>Почему не видны уровни открытой работы?</summary>
+        <p>Открытый вход, защита и цели — внутренняя работа Ики. На странице остаются статус, актив и время.</p>
+      </details>
+      <details>
+        <summary>Что будет, если я ещё не готов?</summary>
+        <p>Можно остаться в открытом канале и смотреть журнал, пока не появится решение.</p>
+      </details>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="wrap narrow">
-    <p>Торговля криптовалютой, особенно с плечом, может привести к потере депозита. Материалы TECHNOPRINCE — не финансовый совет и не обещание результата. Прошлые сделки не говорят, что будет дальше.</p>
+  <div class="shell">
+    <p>technoprince.ai · TECHNOPRINCE × IKI. Торговля криптовалютой, особенно с плечом, может привести к потере депозита. Материалы не являются финансовой рекомендацией. Прошлый исход не обещает следующий.</p>
   </div>
 </footer>
 

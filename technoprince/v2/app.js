@@ -405,7 +405,7 @@
         '<span class="pill ' + dirCls + '">' + esc(directionLabel(signal.direction)) + '</span></div>' +
       (lev ? '<p class="lev">' + esc(lev) + '</p>' : '') +
       (mode === 'history' ? '' : ladderHtml(signal)) +
-      (signal.reasoning ? '<div class="why"><span>Почему так</span><p>' + esc(signal.reasoning) + '</p></div>' : '') +
+      (mode !== 'history' && signal.reasoning ? '<div class="why"><span>Почему так</span><p>' + esc(signal.reasoning) + '</p></div>' : '') +
       rulesHtml() +
       timesHtml(signal) +
       copy +
@@ -500,8 +500,7 @@
     const outcome = t.result;
     const cls = outcome === 'win' ? 'result-win' : outcome === 'loss' ? 'result-loss' : 'result-flat';
     const parts = [outcome === 'win' ? 'Плюс' : outcome === 'loss' ? 'Минус' : outcome === 'breakeven' ? 'Ноль' : 'Итог уточняется'];
-    if (typeof t.result_r === 'number') parts.push(aiSigned(t.result_r, 'R'));
-    if (typeof t.result_pct === 'number') parts.push(aiSigned(t.result_pct, '% маржи'));
+    if (typeof t.result_pct === 'number') parts.push(aiSigned(t.result_pct, '%'));
     return '<section class="outcome"><p class="flow-k">Итог</p><p class="result ' + cls + '">' + esc(parts.join(' \u00b7 ')) + '</p></section>';
   }
 
@@ -522,18 +521,49 @@
       '</article>';
   }
 
+  function aiActive(trades) {
+    return trades.filter(t => t.status === 'in_trade' || t.status === 'orders_placed');
+  }
+
+  function aiClosed(trades) {
+    return trades.filter(t => t.status === 'closed').slice().sort((a, b) => {
+      return (stamp(b.updated_at) || 0) - (stamp(a.updated_at) || 0);
+    });
+  }
+
+  function aiOpenBookHtml(count) {
+    const label = count === 1 ? '1 активная позиция' : count + ' активные позиции';
+    return '<article class="card live-book">' +
+      '<div class="card-top"><span class="pill status-live"><span class="live-dot" aria-hidden="true"></span>ИИ в сделке</span></div>' +
+      '<h3 class="pair">' + esc(label) + '</h3>' +
+      '<p class="hint">Монеты, точки входа и сопровождение в реальном времени открыты только в закрытом VIP.</p>' +
+      '</article>';
+  }
+
   function aiStatusHtml(state) {
-    const trades = state.trades;
+    const trades = aiActive(state.trades);
     if (!trades.length) {
       return '<div class="card empty-live"><h3>Сейчас у ИИ нет открытых сделок и выставленных ордеров.</h3>' +
-        '<p class="hint">Когда ИИ выставит ордера или войдёт в сделку, статус появится здесь.</p></div>';
+        '<p class="hint">Когда ИИ выставит ордера или войдёт в сделку, статус появится здесь. Закрытые сделки остаются в журнале ниже.</p></div>';
     }
-    return trades.map(aiCardHtml).join('');
+    return aiOpenBookHtml(trades.length);
+  }
+
+  function aiHistoryHtml(state) {
+    const closed = aiClosed(state.trades);
+    const note = closed.length
+      ? 'Журнал автономных сделок ИИ. Открытая позиция сюда не входит. Уровни закрытых сделок не публикуются.'
+      : 'Закрытых сделок ИИ пока нет.';
+    const list = closed.length
+      ? '<div class="history-list">' + closed.map(aiCardHtml).join('') + '</div>'
+      : '';
+    return '<p class="stats-note">' + esc(note) + '</p>' + list;
   }
 
   function aiLiveText(state) {
-    if (!state.trades.length) return 'У ИИ нет открытых сделок.';
-    return state.trades.map(t => String(t.coin || '') + ': ' + aiStatusView(t).label + '.').join(' ');
+    const active = aiActive(state.trades);
+    if (!active.length) return 'У ИИ нет открытых сделок.';
+    return 'ИИ в сделке: ' + active.length + (active.length === 1 ? ' активная позиция.' : ' активные позиции.');
   }
 
   let aiTimer = null;
@@ -542,20 +572,29 @@
     const signalLive = document.getElementById('signal-live');
     const signalTitle = document.getElementById('signal-title');
     loadAiStatus().then(state => {
-      const active = state.trades.filter(t => t.status === 'in_trade' || t.status === 'orders_placed');
+      const active = aiActive(state.trades);
+      const closed = aiClosed(state.trades);
       if (signalTitle) {
         const slot = signalTitle.querySelector('.h-text');
         const text = 'Сделки ИИ';
         if (slot) slot.textContent = text; else signalTitle.textContent = text;
       }
       const layout = document.querySelector('.hero-layout');
-      if (layout) layout.classList.toggle('is-multi', state.trades.length > 1);
+      if (layout) layout.classList.toggle('is-multi', active.length > 1);
       if (signalRoot) {
-        signalRoot.classList.toggle('is-multi', state.trades.length > 1);
+        signalRoot.classList.toggle('is-multi', active.length > 1);
         const html = aiStatusHtml(state);
         if (signalRoot._aiHtml !== html) {
           signalRoot.innerHTML = html;
           signalRoot._aiHtml = html;
+        }
+      }
+      const historyAi = document.getElementById('ai-history-root');
+      if (historyAi) {
+        const html = aiHistoryHtml(state);
+        if (historyAi._aiHtml !== html) {
+          historyAi.innerHTML = html;
+          historyAi._aiHtml = html;
         }
       }
       if (signalLive) signalLive.textContent = aiLiveText(state);
@@ -564,12 +603,103 @@
         const node = box.querySelector('[data-tel="active"]');
         if (node) node.textContent = String(active.length);
         box.dataset.aiActive = '1';
+        const closedNode = box.querySelector('[data-tel="closed"]');
+        const winsNode = box.querySelector('[data-tel="wins"]');
+        const lossesNode = box.querySelector('[data-tel="losses"]');
+        if (closedNode) closedNode.textContent = String(closed.length);
+        if (winsNode) winsNode.textContent = String(closed.filter(t => t.result === 'win').length);
+        if (lossesNode) lossesNode.textContent = String(closed.filter(t => t.result === 'loss').length);
+        box.dataset.aiJournal = '1';
+        const lastNode = box.querySelector('[data-tel="last"]');
+        if (lastNode && closed[0]) {
+          const last = closed[0];
+          const when = last.updated_at ? formatUtc7(last.updated_at) : '';
+          lastNode.textContent = String(last.coin || 'сделка') + (when ? ' · ' + when : '');
+        }
+        const badge = document.getElementById('live-badge');
+        if (badge) {
+          badge.innerHTML = active.length
+            ? '<i></i>В СЕТИ'
+            : '<i></i>ОЖИДАНИЕ';
+        }
       }
     }).catch(() => {
       if (signalRoot && !signalRoot._aiHtml) {
         signalRoot.innerHTML = '<p class="empty-note">Статус сделок ИИ сейчас не загрузился. Обновите страницу чуть позже.</p>';
       }
+      const historyAi = document.getElementById('ai-history-root');
+      if (historyAi && !historyAi._aiHtml) {
+        historyAi.innerHTML = '<p class="empty-note">Журнал ИИ сейчас не загрузился. Обновите страницу чуть позже.</p>';
+      }
     });
+  }
+
+  function formatUsdt(n) {
+    return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202F\u00A0]/g, ' ') + ' USDT';
+  }
+
+  const IKI_STATES = {
+    analysis: { pill: 'Анализ рынка', title: 'Сканирование 40 активов · Срез структуры', text: 'Фокус на точках притяжения ликвидности' },
+    search: { pill: 'Поиск сценария', title: 'Отбор гипотез · 36 рыночных гипотез в дневнике', text: 'Ики отделяет рабочий сценарий от рыночного шума' },
+    data: { pill: 'Сбор данных', title: 'Журнал движения · учёт в %', text: 'Каждый исход фиксируется в процентах, без мелких сумм' },
+    learn: { pill: 'Обучение', title: 'Разбор закрытых сценариев', text: 'Плюс и минус остаются в дневнике без правок задним числом' },
+    auto: { pill: 'Автономно', title: 'Наблюдение 24/7', text: 'Человек задаёт рамку. Ики держит дисциплину исполнения' },
+    wait: { pill: 'Ожидание', title: 'Нет подтверждённого сценария', text: 'Без подтверждения Ики не открывает новую работу' },
+    symbiosis: { pill: 'Симбиоз', title: 'Человек и Ики. Единый разум.', text: 'Решение о доступе и риске остаётся за человеком' }
+  };
+
+  function bindIkiStates() {
+    const root = document.getElementById('iki-states');
+    if (!root) return;
+    const pill = document.getElementById('mode-pill');
+    const title = document.getElementById('mode-title');
+    const text = document.getElementById('mode-text');
+    root.addEventListener('click', event => {
+      const btn = event.target.closest('[data-state]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-state');
+      const view = IKI_STATES[key] || IKI_STATES.analysis;
+      root.querySelectorAll('[data-state]').forEach(node => {
+        const on = node === btn;
+        node.classList.toggle('is-on', on);
+        node.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (pill) pill.textContent = view.pill;
+      if (title) title.textContent = view.title;
+      if (text) text.textContent = view.text;
+      if (window.TPSingularity) window.TPSingularity.setState(key);
+    });
+  }
+
+  function bindDepositCalc() {
+    const root = document.getElementById('risk-calc');
+    const input = document.getElementById('deposit');
+    if (!root || !input) return;
+    const out = document.getElementById('deposit-out');
+    const riskOut = document.getElementById('risk-out');
+    const stopOut = document.getElementById('stop-out');
+    const leftOut = document.getElementById('left-out');
+    const plusOut = document.getElementById('plus-out');
+    const presets = Array.prototype.slice.call(root.querySelectorAll('[data-deposit]'));
+    function paint() {
+      const deposit = Number(input.value);
+      const risk = deposit * 0.01;
+      if (out) out.textContent = String(deposit);
+      if (riskOut) riskOut.textContent = formatUsdt(risk);
+      if (stopOut) stopOut.textContent = '−' + formatUsdt(risk);
+      if (leftOut) leftOut.textContent = formatUsdt(deposit - risk);
+      if (plusOut) plusOut.textContent = '+' + formatUsdt(risk * 2);
+      input.setAttribute('aria-valuenow', String(deposit));
+      presets.forEach(btn => btn.classList.toggle('is-on', Number(btn.getAttribute('data-deposit')) === deposit));
+    }
+    input.addEventListener('input', paint);
+    presets.forEach(btn => {
+      btn.addEventListener('click', () => {
+        input.value = btn.getAttribute('data-deposit');
+        paint();
+      });
+    });
+    paint();
   }
 
   let booted = false;
@@ -582,6 +712,8 @@
     booted = true;
     revealOnScroll();
     bindSpotlight();
+    bindDepositCalc();
+    bindIkiStates();
     const signalRoot = document.getElementById('signal-root');
     const historyRoot = document.getElementById('history-root');
     const signalLive = document.getElementById('signal-live');
@@ -627,13 +759,10 @@
         bindCalcs(signalRoot, shown);
       }
       if (historyRoot) {
-        historyRoot.innerHTML = historyHtml(signals);
-        animateWhenSeen(historyRoot);
+        historyRoot.innerHTML = '';
       }
       // signal section is rendered by renderAiStatus() from data/signal.json
       paintTelemetry(signals);
-      decodeNumbers(signalRoot);
-      decodeNumbers(historyRoot);
     }).catch(() => {
       const msg = '<p class="empty-note">Не получилось прочитать signals.json. Проверьте файл и обновите страницу.</p>';
       if (historyRoot) historyRoot.innerHTML = msg;
@@ -664,6 +793,7 @@
     const data = journalReadout(signals);
     Object.keys(data).forEach(key => {
       if (key === 'active' && box.dataset.aiActive) return; // set from data/signal.json
+      if ((key === 'closed' || key === 'losses' || key === 'wins' || key === 'last') && box.dataset.aiJournal) return;
       const node = box.querySelector('[data-tel="' + key + '"]');
       if (node) node.textContent = data[key];
     });
@@ -803,6 +933,11 @@
     tradeExample,
     leverageNumber,
     journalReadout,
-    BINGX_LINK
+    BINGX_LINK,
+    aiActive,
+    aiClosed,
+    aiStatusHtml,
+    aiHistoryHtml,
+    aiLiveText
   };
 });

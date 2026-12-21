@@ -1,344 +1,185 @@
-/* Dark silk waves in the lower half, faint grey candles above,
-   and a few ice-blue wireframe marks. The hex field is gone. */
+/* 01 · Призма Горизонта — gravitational singularity.
+   Time-based animation, no flicker. Canvas never blocks vertical scroll. */
 (function () {
+  var canvas = document.getElementById('singularity');
+  if (!canvas) return;
+
+  var ctx = canvas.getContext('2d', { alpha: false });
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var mobile = window.matchMedia('(max-width: 720px)').matches;
-  var chart = document.getElementById('hero-chart');
-  var waves = document.getElementById('waves');
-  var ink = document.getElementById('ink');
-  if (!chart && !waves && !ink) return;
-
-  var VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}';
-  var FRAG = [
-    'precision mediump float;',
-    'uniform vec2 uRes;',
-    'uniform float uTime;',
-    'void main(){',
-    '  vec2 p = gl_FragCoord.xy / uRes.xy;',
-    '  float y = p.y;',
-    '  float t = uTime * 0.07;',
-    '  float u = p.x;',
-    '  float band = y / 0.42;',
-    '  vec3 col = vec3(0.016, 0.017, 0.024);',
-    '  for (int i = 0; i < 4; i++) {',
-    '    float fi = float(i);',
-    '    float crest = 0.12 + fi * 0.2 + sin(u * (6.5 + fi * 1.3) + t * (0.28 + fi * 0.06) + fi * 1.4) * 0.07;',
-    '    float d = band - crest;',
-    '    float face = smoothstep(-0.2, -0.015, d) * smoothstep(0.05, -0.01, d);',
-    '    float rim = exp(-pow((d + 0.008) * 14.0, 2.0));',
-    '    vec3 shade = mix(vec3(0.02, 0.021, 0.028), vec3(0.165, 0.180, 0.208), face);',
-    '    shade += vec3(0.22, 0.235, 0.26) * rim * 0.42;',
-    '    float cover = smoothstep(0.22, 0.02, abs(d + 0.05));',
-    '    col = mix(col, shade, cover);',
-    '  }',
-    '  col = min(col, vec3(0.353, 0.380, 0.420));',
-    '  float mask = 1.0 - smoothstep(0.34, 0.44, y);',
-    '  vec3 base = vec3(0.039, 0.043, 0.063);',
-    '  gl_FragColor = vec4(mix(base, col, mask), 1.0);',
-    '}'
-  ].join('');
-
-  function resize(canvas, full) {
-    var w = full ? Math.max(1, canvas.clientWidth || window.innerWidth) : Math.max(1, canvas.parentElement.clientWidth);
-    var h = full ? Math.max(1, canvas.clientHeight || window.innerHeight) : Math.max(1, canvas.parentElement.clientHeight);
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    return { w: w, h: h, dpr: dpr };
-  }
-
-  function compile(gl, type, src) {
-    var sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
-    return sh;
-  }
-
-  function bootWaves(canvas) {
-    var gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false });
-    if (!gl) return null;
-    var vs = compile(gl, gl.VERTEX_SHADER, VERT);
-    var fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return null;
-    var prog = gl.createProgram();
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-    var buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    var loc = gl.getAttribLocation(prog, 'a');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    return {
-      gl: gl,
-      prog: prog,
-      uRes: gl.getUniformLocation(prog, 'uRes'),
-      uTime: gl.getUniformLocation(prog, 'uTime')
-    };
-  }
-
-  var gpu = waves ? bootWaves(waves) : null;
-  var wave2d = null;
-  if (waves && !gpu) wave2d = waves.getContext('2d');
-  var inkCtx = ink ? ink.getContext('2d') : null;
-  var chartView = chart ? resize(chart, false) : null;
-  var waveSize = waves ? resize(waves, true) : null;
-  var inkView = ink ? resize(ink, true) : null;
-  if (inkCtx) inkCtx.setTransform(inkView.dpr, 0, 0, inkView.dpr, 0, 0);
   var running = true;
   var raf = 0;
-  var seekTime = null;
+  var pulse = 0;
+  var tiltX = 0;
+  var tiltY = 0;
+  var state = {
+    disk: 1,
+    gold: 0.28,
+    cyan: 0.72,
+    speed: 1,
+    glow: 0.55
+  };
 
-  function clock(now) {
-    if (seekTime != null) return seekTime;
-    if (reduce) return 0;
-    return now || 0;
+  var STATES = {
+    analysis: { disk: 1.05, gold: 0.22, cyan: 0.8, speed: 1.05, glow: 0.62 },
+    search: { disk: 1.12, gold: 0.18, cyan: 0.92, speed: 1.25, glow: 0.7 },
+    data: { disk: 0.96, gold: 0.34, cyan: 0.64, speed: 0.9, glow: 0.5 },
+    learn: { disk: 1.0, gold: 0.46, cyan: 0.58, speed: 0.82, glow: 0.48 },
+    auto: { disk: 1.08, gold: 0.2, cyan: 0.86, speed: 1.15, glow: 0.66 },
+    wait: { disk: 0.88, gold: 0.16, cyan: 0.5, speed: 0.55, glow: 0.36 },
+    symbiosis: { disk: 1.1, gold: 0.4, cyan: 0.78, speed: 1.0, glow: 0.74 }
+  };
+
+  function resize() {
+    var css = Math.max(240, Math.min(canvas.clientWidth || 320, 420));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(css * dpr);
+    canvas.height = Math.round(css * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return css;
   }
 
-  function drawGpu(time) {
-    if (!gpu || !waveSize) return;
-    var gl = gpu.gl;
-    gl.viewport(0, 0, waves.width, waves.height);
-    gl.useProgram(gpu.prog);
-    gl.uniform2f(gpu.uRes, waves.width, waves.height);
-    gl.uniform1f(gpu.uTime, time * 0.001);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  var size = resize();
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function setState(name) {
+    var next = STATES[name] || STATES.analysis;
+    state.target = next;
   }
 
-  function drawWaveFallback(ctx, w, h, time) {
-    ctx.setTransform(waveSize.dpr, 0, 0, waveSize.dpr, 0, 0);
-    ctx.fillStyle = '#0A0B10';
-    ctx.fillRect(0, 0, w, h);
-    for (var i = 0; i < 4; i++) {
-      var y0 = h * (0.58 + i * 0.09);
-      var grd = ctx.createLinearGradient(0, y0 - 36, 0, y0 + 28);
-      grd.addColorStop(0, 'rgba(10, 11, 16, 0)');
-      grd.addColorStop(0.45, 'rgba(42, 46, 53, 0.55)');
-      grd.addColorStop(0.62, 'rgba(90, 97, 107, 0.28)');
-      grd.addColorStop(1, 'rgba(8, 9, 12, 0.9)');
-      ctx.fillStyle = grd;
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (var x = 0; x <= w; x += 12) {
-        var y = y0 + Math.sin(x * 0.006 + time * 0.00008 + i) * 16;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
-    }
+  function touch() {
+    pulse = 1;
   }
 
-  function drawGreyChart(ctx, w, h, time) {
-    ctx.clearRect(0, 0, w, h);
-    var vanishX = w * 0.62;
-    var horizon = h * 0.22;
-    var n = mobile ? 7 : 11;
-    ctx.lineWidth = 1;
-    for (var i = 0; i < n; i++) {
-      var depth = i / (n - 1);
-      var scale = 0.3 + (1 - depth) * 0.8;
-      var ground = horizon + (h * 0.7 - horizon) * Math.pow(1 - depth, 0.85);
-      var x = vanishX + (i - (n - 1) / 2) * 20 * scale;
-      var rise = 0.5 + 0.5 * Math.sin(time * 0.00015 + i * 0.6);
-      var body = (12 + rise * 28) * scale;
-      ctx.fillStyle = 'rgba(176, 182, 194, ' + (0.035 + (1 - depth) * 0.04).toFixed(3) + ')';
-      ctx.fillRect(x, ground - body, Math.max(1, 3.2 * scale), body);
-    }
-  }
-
-  function strokeIce(ctx, alpha, width) {
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
+  function drawDisk(cx, cy, rx, ry, rot, color, width, alpha) {
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.shadowBlur = mobile ? 6 : 10;
-    ctx.shadowColor = 'rgba(127, 216, 232, 0.9)';
-    ctx.strokeStyle = 'rgba(127, 216, 232, 1)';
-    ctx.globalAlpha = alpha * 0.85;
-    ctx.lineWidth = width + 1.3;
-    ctx.stroke();
-    ctx.restore();
-    ctx.save();
-    ctx.globalAlpha = Math.min(0.62, alpha * 1.15);
-    ctx.strokeStyle = 'rgba(236, 252, 255, 1)';
-    ctx.lineWidth = Math.max(0.8, width * 0.65);
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = width;
     ctx.stroke();
     ctx.restore();
   }
 
-  function markBtc(ctx, s) {
+  function drawHalfDisk(cx, cy, rx, ry, rot, front) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
     ctx.beginPath();
-    ctx.arc(0, 0, s, 0, Math.PI * 2);
-    ctx.moveTo(-s * 0.12, -s * 0.52);
-    ctx.lineTo(-s * 0.12, s * 0.52);
-    ctx.moveTo(-s * 0.28, -s * 0.32);
-    ctx.lineTo(s * 0.04, -s * 0.32);
-    ctx.arc(s * 0.04, -s * 0.14, s * 0.18, -Math.PI / 2, Math.PI / 2);
-    ctx.lineTo(-s * 0.28, s * 0.04);
-    ctx.moveTo(-s * 0.28, s * 0.04);
-    ctx.lineTo(s * 0.08, s * 0.04);
-    ctx.arc(s * 0.08, s * 0.24, s * 0.2, -Math.PI / 2, Math.PI / 2);
-    ctx.lineTo(-s * 0.28, s * 0.44);
-  }
-
-  function markEth(ctx, s) {
-    ctx.beginPath();
-    ctx.moveTo(0, -s);
-    ctx.lineTo(s * 0.56, -s * 0.06);
-    ctx.lineTo(0, s);
-    ctx.lineTo(-s * 0.56, -s * 0.06);
-    ctx.closePath();
-    ctx.moveTo(-s * 0.56, -s * 0.06);
-    ctx.lineTo(s * 0.56, -s * 0.06);
-  }
-
-  function markSol(ctx, s) {
-    ctx.beginPath();
-    for (var i = 0; i < 3; i++) {
-      var y = (i - 1) * s * 0.4;
-      ctx.moveTo(-s * 0.68, y - s * 0.08);
-      ctx.lineTo(s * 0.52, y - s * 0.2);
-      ctx.lineTo(s * 0.68, y + s * 0.08);
-      ctx.lineTo(-s * 0.52, y + s * 0.2);
-      ctx.closePath();
-    }
-  }
-
-  function markXrp(ctx, s) {
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.7, -s * 0.5);
-    ctx.lineTo(s * 0.12, s * 0.18);
-    ctx.moveTo(s * 0.7, -s * 0.5);
-    ctx.lineTo(-s * 0.12, s * 0.18);
-    ctx.moveTo(-s * 0.18, s * 0.12);
-    ctx.quadraticCurveTo(0, s * 0.8, s * 0.18, s * 0.12);
-  }
-
-  var marks = [
-    { draw: markBtc, x: 0.08, y: 0.16, depth: 0.85, phase: 0.2 },
-    { draw: markEth, x: 0.9, y: 0.24, depth: 0.55, phase: 1.4 },
-    { draw: markSol, x: 0.88, y: 0.78, depth: 0.4, phase: 2.2 },
-    { draw: markXrp, x: 0.1, y: 0.82, depth: 0.48, phase: 2.8 }
-  ];
-
-  function drawInk(ctx, w, h, time) {
-    ctx.clearRect(0, 0, w, h);
-    var groups = mobile ? 2 : 3;
-    for (var g = 0; g < groups; g++) {
-      var depth = 0.35 + g * 0.2;
-      var x0 = ((time * 0.006 * (6 + depth * 8) + g * 240) % (w + 180)) - 120;
-      var y = h * (0.12 + g * 0.1);
-      var alpha = 0.07 + depth * 0.04;
-      ctx.strokeStyle = 'rgba(168, 174, 186, ' + alpha.toFixed(3) + ')';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (var i = 0; i < 8; i++) {
-        var xx = x0 + i * 22;
-        var yy = y + Math.sin(i * 0.8 + g) * 8;
-        if (i === 0) ctx.moveTo(xx, yy);
-        else ctx.lineTo(xx, yy);
-      }
-      ctx.stroke();
-      var cursor = x0;
-      var levels = [14, -8, 18, -6, 11];
-      for (var c = 0; c < levels.length; c++) {
-        var body = levels[c] * (0.7 + depth);
-        var top = y + Math.min(0, body);
-        ctx.strokeRect(cursor, top, 4, Math.max(2, Math.abs(body)));
-        cursor += 12;
-      }
-    }
-    for (var m = 0; m < marks.length; m++) {
-      var mk = marks[m];
-      var depth = mk.depth;
-      var dx = Math.sin(time * 0.000045 * (0.6 + depth) + mk.phase) * 28 * depth;
-      var dy = Math.cos(time * 0.000035 * (0.6 + depth) + mk.phase) * 16 * depth;
-      var pulse = reduce ? 0.45 : 0.42 + 0.12 * Math.sin(time * 0.0004 + mk.phase);
-      var size = (mobile ? 16 : 22) + depth * (mobile ? 8 : 12);
-      ctx.save();
-      ctx.translate(mk.x * w + dx, mk.y * h + dy);
-      mk.draw(ctx, size);
-      strokeIce(ctx, pulse * (mobile ? 0.85 : 1), mobile ? 1 : 1.15);
-      ctx.restore();
-    }
+    if (front) ctx.ellipse(0, 0, rx, ry, 0, 0.08, Math.PI - 0.08);
+    else ctx.ellipse(0, 0, rx, ry, 0, Math.PI + 0.08, Math.PI * 2 - 0.08);
+    ctx.strokeStyle = front ? 'rgba(155, 231, 255, 0.95)' : 'rgba(90, 150, 230, 0.45)';
+    ctx.lineWidth = front ? 2.2 : 1.4;
+    ctx.stroke();
+    ctx.restore();
   }
 
   function frame(now) {
-    if (!running && seekTime == null) return;
-    var t = clock(now || 0);
-    if (chartView && chart && chart.offsetParent !== null) {
-      var cctx = chart.getContext('2d');
-      cctx.setTransform(chartView.dpr, 0, 0, chartView.dpr, 0, 0);
-      drawGreyChart(cctx, chartView.w, chartView.h, t);
+    if (!running) return;
+    var t = (now || 0) * 0.001;
+    if (state.target) {
+      state.disk = lerp(state.disk, state.target.disk, 0.06);
+      state.gold = lerp(state.gold, state.target.gold, 0.06);
+      state.cyan = lerp(state.cyan, state.target.cyan, 0.06);
+      state.speed = lerp(state.speed, state.target.speed, 0.06);
+      state.glow = lerp(state.glow, state.target.glow, 0.06);
     }
-    if (gpu) drawGpu(t);
-    else if (wave2d && waveSize) drawWaveFallback(wave2d, waveSize.w, waveSize.h, t);
-    if (inkCtx && inkView) drawInk(inkCtx, inkView.w, inkView.h, t);
-    if (!reduce && running) raf = requestAnimationFrame(frame);
+    pulse *= 0.94;
+
+    var w = size;
+    var h = size;
+    var cx = w * 0.5 + tiltX * 8;
+    var cy = h * 0.5 + tiltY * 6;
+    var core = w * 0.145;
+    var rot = -0.38 + Math.sin(t * 0.15) * 0.015;
+
+    ctx.fillStyle = '#07090D';
+    ctx.fillRect(0, 0, w, h);
+
+    var glow = ctx.createRadialGradient(cx, cy, core * 0.4, cx, cy, w * 0.48);
+    glow.addColorStop(0, 'rgba(80, 150, 255, ' + (0.16 + state.glow * 0.12 + pulse * 0.1).toFixed(3) + ')');
+    glow.addColorStop(0.45, 'rgba(40, 80, 140, 0.08)');
+    glow.addColorStop(1, 'rgba(7, 9, 13, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    var spin = reduce ? 0 : t * 0.35 * state.speed;
+    for (var i = 0; i < 42; i++) {
+      var a = spin + i * 0.42;
+      var rad = w * (0.28 + (i % 7) * 0.018) * state.disk;
+      var x = cx + Math.cos(a) * rad;
+      var y = cy + Math.sin(a) * rad * 0.34;
+      ctx.fillStyle = i % 5 === 0 ? 'rgba(228, 201, 138, 0.55)' : 'rgba(126, 182, 255, 0.35)';
+      ctx.fillRect(x, y, 1.2, 1.2);
+    }
+
+    drawHalfDisk(cx, cy, w * 0.40 * state.disk, w * 0.125 * state.disk, rot, false);
+    drawDisk(cx, cy, w * 0.36 * state.disk, w * 0.108 * state.disk, rot, 'rgba(126,182,255,0.55)', 1.4, 0.7);
+    drawDisk(cx, cy, w * 0.32 * state.disk, w * 0.092 * state.disk, rot, 'rgba(155,231,255,' + state.cyan.toFixed(2) + ')', 1.6, 0.8);
+    drawDisk(cx, cy, w * 0.275 * state.disk, w * 0.078 * state.disk, rot, 'rgba(228,201,138,' + state.gold.toFixed(2) + ')', 1.1, 0.7);
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, core, 0, Math.PI * 2);
+    ctx.fillStyle = '#000';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, core + 2.2 + pulse * 2.4, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(244, 247, 250, ' + (0.82 + pulse * 0.18).toFixed(3) + ')';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, core + 6.5, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(126, 182, 255, ' + (0.28 + state.glow * 0.25).toFixed(3) + ')';
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    drawHalfDisk(cx, cy, w * 0.40 * state.disk, w * 0.125 * state.disk, rot, true);
+    drawDisk(cx, cy, w * 0.345 * state.disk, w * 0.10 * state.disk, rot, 'rgba(155,231,255,0.9)', 1.8, 0.95);
+    drawDisk(cx, cy, w * 0.30 * state.disk, w * 0.084 * state.disk, rot, 'rgba(228,201,138,0.55)', 1.2, 0.75);
+
+    if (!reduce) raf = requestAnimationFrame(frame);
   }
 
   function onResize() {
-    mobile = window.matchMedia('(max-width: 720px)').matches;
-    if (chart) chartView = resize(chart, false);
-    if (waves) waveSize = resize(waves, true);
-    if (ink) {
-      inkView = resize(ink, true);
-      inkCtx.setTransform(inkView.dpr, 0, 0, inkView.dpr, 0, 0);
-    }
-    if (reduce || seekTime != null) frame(0);
+    size = resize();
+    if (reduce) frame(0);
   }
 
-  window.addEventListener('resize', onResize);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+  canvas.style.touchAction = 'pan-y';
+  canvas.addEventListener('pointerdown', function () { touch(); }, { passive: true });
+
+  var stage = document.getElementById('singularity-stage');
+  if (stage) {
+    stage.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'touch') return;
+      var rect = stage.getBoundingClientRect();
+      tiltX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      tiltY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    }, { passive: true });
+    stage.addEventListener('pointerleave', function () { tiltX = 0; tiltY = 0; }, { passive: true });
+  }
+
+  var tap = document.getElementById('touch-singularity');
+  if (tap) tap.addEventListener('click', touch);
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
       running = false;
       cancelAnimationFrame(raf);
-    } else if (!reduce && seekTime == null) {
+    } else if (!reduce) {
       running = true;
       raf = requestAnimationFrame(frame);
     }
   });
 
-  document.addEventListener('pointerdown', function (event) {
-    var host = event.target.closest('.btn, .copy, summary, .card, .step');
-    if (!host) return;
-    if (!reduce && navigator.vibrate) {
-      try { navigator.vibrate(8); } catch (err) { /* some browsers throw if blocked */ }
-    }
-    if (reduce) return;
-    var rect = host.getBoundingClientRect();
-    var dot = document.createElement('span');
-    dot.className = 'ripple';
-    dot.style.left = (event.clientX - rect.left) + 'px';
-    dot.style.top = (event.clientY - rect.top) + 'px';
-    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-    host.appendChild(dot);
-    setTimeout(function () { dot.remove(); }, 600);
-  });
-
-  window.TPScene = {
-    seek: function (ms) {
-      seekTime = ms;
-      running = false;
-      cancelAnimationFrame(raf);
-      onResize();
-      frame(0);
-    },
-    play: function () {
-      seekTime = null;
-      if (!reduce) {
-        running = true;
-        raf = requestAnimationFrame(frame);
-      }
-    },
-    ready: true
-  };
-
+  window.addEventListener('resize', onResize);
+  window.TPSingularity = { setState: setState, touch: touch, ready: true };
+  setState('analysis');
   onResize();
   if (reduce) frame(0);
   else raf = requestAnimationFrame(frame);
