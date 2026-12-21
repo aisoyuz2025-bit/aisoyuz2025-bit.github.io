@@ -8,8 +8,14 @@
       "entry": 45300,
       "stop": 45850,
       "takeProfits": [
-        { "price": 44400, "closePercent": 60 },
-        { "price": 43550, "closePercent": 40 }
+        {
+          "price": 44400,
+          "closePercent": 60
+        },
+        {
+          "price": 43550,
+          "closePercent": 40
+        }
       ],
       "leverage": "5x isolated",
       "status": "closed",
@@ -22,6 +28,20 @@
       "openedAt": "2026-12-15T17:25:00+07:00",
       "filledAt": "2026-12-15T17:25:00+07:00",
       "closedAt": "2026-12-15T19:33:00+07:00"
+    },
+    {
+      "id": "13",
+      "pair": "ZEC/USDT",
+      "direction": "LONG",
+      "leverage": "2x isolated",
+      "status": "closed",
+      "result": "win",
+      "resultNote": "TP1 взят, остаток закрыт по стопу",
+      "marginPercent": 1.61,
+      "openedAt": "2026-12-19T16:28:00+07:00",
+      "filledAt": "2026-12-19T19:41:00+07:00",
+      "closedAt": "2026-12-21T14:30:00+07:00"
     }
-  ]
+  ],
+  "updated_at": "2026-12-21T19:29:00+07:00"
 }

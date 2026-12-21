@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T10:21:00+07:00",
+  "updated_at": "2026-12-21T19:29:00+07:00",
   "tz": "UTC+7",
   "hypotheses": 36,
   "assets_watched": 40,
@@ -9,19 +9,23 @@
       "id": "OPEN-1",
       "status": "in_trade",
       "status_label": "ИИ в сделке",
-      "updated_at": "2026-12-21T10:21:00+07:00"
+      "updated_at": "2026-12-21T19:29:00+07:00"
     },
     {
       "id": "OPEN-2",
       "status": "in_trade",
       "status_label": "ИИ в сделке",
-      "updated_at": "2026-12-21T10:21:00+07:00"
+      "updated_at": "2026-12-21T19:29:00+07:00"
     },
     {
-      "id": "OPEN-3",
-      "status": "in_trade",
-      "status_label": "ИИ в сделке",
-      "updated_at": "2026-12-21T10:21:00+07:00"
+      "id": "T-013",
+      "coin": "ZEC",
+      "status": "closed",
+      "status_label": "сделка закрыта",
+      "direction": "LONG",
+      "result": "win",
+      "result_pct": 1.61,
+      "updated_at": "2026-12-21T14:30:00+07:00"
     },
     {
       "id": "T-008",
@@ -50,7 +54,7 @@
       "status_label": "сделка закрыта",
       "direction": "LONG",
       "result": "loss",
-      "result_pct": -0.70,
+      "result_pct": -0.7,
       "updated_at": "2026-12-18T16:00:00+07:00"
     },
     {
