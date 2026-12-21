@@ -233,4 +233,43 @@ t('несколько активных сигналов дают отдельн�
   assert.ok(history.includes('Стоп'));
 });
 
+t('публичный журнал на 21 декабря 2026: 3 в работе без монет, 8 закрытых исходов в %', () => {
+  const feed = JSON.parse(fs.readFileSync(path.join(__dirname, '../technoprince/v2/data/signal.json'), 'utf8'));
+  assert.strictEqual(feed.updated_at, '2026-12-21T10:21:00+07:00');
+  assert.strictEqual(feed.hypotheses, 36);
+  assert.strictEqual(feed.assets_watched, 40);
+  const open = feed.trades.filter(t => t.status === 'in_trade' || t.status === 'orders_placed');
+  const closed = feed.trades.filter(t => t.status === 'closed');
+  assert.strictEqual(open.length, 3);
+  assert.strictEqual(closed.length, 8);
+  assert.strictEqual(closed.filter(t => t.result === 'win').length, 1);
+  assert.strictEqual(closed.filter(t => t.result === 'loss').length, 7);
+  open.forEach(t => {
+    assert.strictEqual(t.coin, undefined);
+    assert.strictEqual(t.entry, undefined);
+    assert.strictEqual(t.stop, undefined);
+    assert.strictEqual(t.exit, undefined);
+  });
+  const htmlOpen = TP.aiStatusHtml({ trades: feed.trades });
+  assert.ok(htmlOpen.includes('3 активные позиции'));
+  assert.ok(htmlOpen.includes('ИИ в сделке'));
+  assert.ok(htmlOpen.includes('закрытом VIP'));
+  assert.ok(!htmlOpen.includes('ETH'));
+  assert.ok(!htmlOpen.includes('SOL'));
+  assert.ok(!htmlOpen.includes('BTC'));
+  const htmlClosed = TP.aiHistoryHtml({ trades: feed.trades });
+  assert.deepStrictEqual(TP.aiClosed(feed.trades).map(t => t.id), ['T-008', 'T-011', 'T-009', 'T-006', 'T-005', 'T-004', 'T-003', 'T-001']);
+  assert.ok(htmlClosed.includes('Плюс · +39,82%'));
+  assert.ok(htmlClosed.includes('Минус · −14,65%'));
+  assert.ok(htmlClosed.includes('Минус · −0,70%'));
+  assert.ok(htmlClosed.includes('Минус · −11,32%'));
+  assert.ok(htmlClosed.includes('Минус · −0,62%'));
+  assert.ok(htmlClosed.includes('Минус · −16,05%'));
+  assert.ok(htmlClosed.includes('Минус · −9,96%'));
+  assert.ok(htmlClosed.includes('Минус · −6,43%'));
+  assert.ok(!htmlClosed.includes('USDT'));
+  assert.ok(!/\$/.test(htmlClosed));
+  assert.strictEqual(TP.aiLiveText({ trades: feed.trades }), 'ИИ в сделке: 3 активные позиции.');
+});
+
 console.log(passed + ' tests passed');

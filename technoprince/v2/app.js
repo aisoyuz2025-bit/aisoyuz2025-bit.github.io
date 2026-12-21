@@ -526,7 +526,18 @@
   }
 
   function aiClosed(trades) {
-    return trades.filter(t => t.status === 'closed');
+    return trades.filter(t => t.status === 'closed').slice().sort((a, b) => {
+      return (stamp(b.updated_at) || 0) - (stamp(a.updated_at) || 0);
+    });
+  }
+
+  function aiOpenBookHtml(count) {
+    const label = count === 1 ? '1 активная позиция' : count + ' активные позиции';
+    return '<article class="card live-book">' +
+      '<div class="card-top"><span class="pill status-live"><span class="live-dot" aria-hidden="true"></span>ИИ в сделке</span></div>' +
+      '<h3 class="pair">' + esc(label) + '</h3>' +
+      '<p class="hint">Монеты, точки входа и сопровождение в реальном времени открыты только в закрытом VIP.</p>' +
+      '</article>';
   }
 
   function aiStatusHtml(state) {
@@ -535,7 +546,7 @@
       return '<div class="card empty-live"><h3>Сейчас у ИИ нет открытых сделок и выставленных ордеров.</h3>' +
         '<p class="hint">Когда ИИ выставит ордера или войдёт в сделку, статус появится здесь. Закрытые сделки остаются в журнале ниже.</p></div>';
     }
-    return trades.map(aiCardHtml).join('');
+    return aiOpenBookHtml(trades.length);
   }
 
   function aiHistoryHtml(state) {
@@ -552,7 +563,7 @@
   function aiLiveText(state) {
     const active = aiActive(state.trades);
     if (!active.length) return 'У ИИ нет открытых сделок.';
-    return active.map(t => String(t.coin || '') + ': ' + aiStatusView(t).label + '.').join(' ');
+    return 'ИИ в сделке: ' + active.length + (active.length === 1 ? ' активная позиция.' : ' активные позиции.');
   }
 
   let aiTimer = null;
@@ -629,7 +640,7 @@
 
   const IKI_STATES = {
     analysis: { pill: 'Анализ рынка', title: 'Сканирование 40 активов · Срез структуры', text: 'Фокус на точках притяжения ликвидности' },
-    search: { pill: 'Поиск сценария', title: 'Отбор гипотез · 32 сценария в дневнике', text: 'Ики отделяет рабочий сценарий от рыночного шума' },
+    search: { pill: 'Поиск сценария', title: 'Отбор гипотез · 36 рыночных гипотез в дневнике', text: 'Ики отделяет рабочий сценарий от рыночного шума' },
     data: { pill: 'Сбор данных', title: 'Журнал движения · учёт в %', text: 'Каждый исход фиксируется в процентах, без мелких сумм' },
     learn: { pill: 'Обучение', title: 'Разбор закрытых сценариев', text: 'Плюс и минус остаются в дневнике без правок задним числом' },
     auto: { pill: 'Автономно', title: 'Наблюдение 24/7', text: 'Человек задаёт рамку. Ики держит дисциплину исполнения' },
@@ -922,6 +933,11 @@
     tradeExample,
     leverageNumber,
     journalReadout,
-    BINGX_LINK
+    BINGX_LINK,
+    aiActive,
+    aiClosed,
+    aiStatusHtml,
+    aiHistoryHtml,
+    aiLiveText
   };
 });

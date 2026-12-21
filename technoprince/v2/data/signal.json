@@ -1,13 +1,67 @@
 {
-  "updated_at": "2026-12-17T18:28:00+07:00",
+  "updated_at": "2026-12-21T10:21:00+07:00",
   "tz": "UTC+7",
+  "hypotheses": 36,
+  "assets_watched": 40,
+  "day": 5,
   "trades": [
+    {
+      "id": "OPEN-1",
+      "status": "in_trade",
+      "status_label": "ИИ в сделке",
+      "updated_at": "2026-12-21T10:21:00+07:00"
+    },
+    {
+      "id": "OPEN-2",
+      "status": "in_trade",
+      "status_label": "ИИ в сделке",
+      "updated_at": "2026-12-21T10:21:00+07:00"
+    },
+    {
+      "id": "OPEN-3",
+      "status": "in_trade",
+      "status_label": "ИИ в сделке",
+      "updated_at": "2026-12-21T10:21:00+07:00"
+    },
+    {
+      "id": "T-008",
+      "coin": "ETH",
+      "status": "closed",
+      "status_label": "сделка закрыта",
+      "direction": "LONG",
+      "result": "win",
+      "result_pct": 39.82,
+      "updated_at": "2026-12-19T18:00:00+07:00"
+    },
+    {
+      "id": "T-011",
+      "coin": "RIVER",
+      "status": "closed",
+      "status_label": "сделка закрыта",
+      "direction": "SHORT",
+      "result": "loss",
+      "result_pct": -14.65,
+      "updated_at": "2026-12-18T20:00:00+07:00"
+    },
+    {
+      "id": "T-009",
+      "coin": "ZEC",
+      "status": "closed",
+      "status_label": "сделка закрыта",
+      "direction": "LONG",
+      "result": "loss",
+      "result_pct": -0.70,
+      "updated_at": "2026-12-18T16:00:00+07:00"
+    },
     {
       "id": "T-006",
       "coin": "SOL",
-      "status": "in_trade",
-      "status_label": "ИИ в сделке",
-      "updated_at": "2026-12-17T17:33:00+07:00"
+      "status": "closed",
+      "status_label": "сделка закрыта",
+      "direction": "SHORT",
+      "result": "loss",
+      "result_pct": -11.32,
+      "updated_at": "2026-12-18T12:00:00+07:00"
     },
     {
       "id": "T-005",
@@ -16,7 +70,6 @@
       "status_label": "сделка закрыта",
       "direction": "SHORT",
       "result": "loss",
-      "result_r": -0.05,
       "result_pct": -0.62,
       "updated_at": "2026-12-17T18:28:00+07:00"
     },
@@ -27,7 +80,6 @@
       "status_label": "сделка закрыта",
       "direction": "SHORT",
       "result": "loss",
-      "result_r": -1.03,
       "result_pct": -16.05,
       "updated_at": "2026-12-17T08:51:00+07:00"
     },
@@ -38,9 +90,8 @@
       "status_label": "сделка закрыта",
       "direction": "LONG",
       "result": "loss",
-      "result_r": -1.07,
       "result_pct": -9.96,
-      "updated_at": "2026-12-17T00:28:00+07:00"
+      "updated_at": "2026-12-16T20:00:00+07:00"
     },
     {
       "id": "T-001",
@@ -49,9 +100,8 @@
       "status_label": "сделка закрыта",
       "direction": "SHORT",
       "result": "loss",
-      "result_r": -1.06,
       "result_pct": -6.43,
-      "updated_at": "2026-12-15T19:33:00+07:00"
+      "updated_at": "2026-12-16T12:00:00+07:00"
     }
   ]
 }
