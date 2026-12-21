@@ -500,8 +500,7 @@
     const outcome = t.result;
     const cls = outcome === 'win' ? 'result-win' : outcome === 'loss' ? 'result-loss' : 'result-flat';
     const parts = [outcome === 'win' ? 'Плюс' : outcome === 'loss' ? 'Минус' : outcome === 'breakeven' ? 'Ноль' : 'Итог уточняется'];
-    if (typeof t.result_r === 'number') parts.push(aiSigned(t.result_r, 'R'));
-    if (typeof t.result_pct === 'number') parts.push(aiSigned(t.result_pct, '% маржи'));
+    if (typeof t.result_pct === 'number') parts.push(aiSigned(t.result_pct, '%'));
     return '<section class="outcome"><p class="flow-k">Итог</p><p class="result ' + cls + '">' + esc(parts.join(' \u00b7 ')) + '</p></section>';
   }
 
@@ -541,23 +540,13 @@
 
   function aiHistoryHtml(state) {
     const closed = aiClosed(state.trades);
-    const wins = closed.filter(t => t.result === 'win').length;
-    const losses = closed.filter(t => t.result === 'loss').length;
-    const flats = closed.filter(t => t.result === 'breakeven').length;
-    const cells = [
-      statCell('Закрыто ИИ', closed.length, ''),
-      statCell('В плюсе', wins, 'tone-win'),
-      statCell('В минусе', losses, 'tone-loss')
-    ];
-    if (flats) cells.push(statCell('В нуле', flats, ''));
     const note = closed.length
       ? 'Журнал автономных сделок ИИ. Открытая позиция сюда не входит. Уровни закрытых сделок не публикуются.'
       : 'Закрытых сделок ИИ пока нет.';
     const list = closed.length
       ? '<div class="history-list">' + closed.map(aiCardHtml).join('') + '</div>'
       : '';
-    return '<div class="stats' + (flats ? ' more' : '') + '" aria-label="Счётчики закрытых сделок ИИ">' + cells.join('') + '</div>' +
-      '<p class="stats-note">' + esc(note) + '</p>' + list;
+    return '<p class="stats-note">' + esc(note) + '</p>' + list;
   }
 
   function aiLiveText(state) {
@@ -619,8 +608,8 @@
         const badge = document.getElementById('live-badge');
         if (badge) {
           badge.innerHTML = active.length
-            ? '<span class="live-dot" aria-hidden="true"></span>LIVE'
-            : 'ОЖИДАНИЕ';
+            ? '<i></i>В СЕТИ'
+            : '<i></i>ОЖИДАНИЕ';
         }
       }
     }).catch(() => {
@@ -636,6 +625,39 @@
 
   function formatUsdt(n) {
     return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202F\u00A0]/g, ' ') + ' USDT';
+  }
+
+  const IKI_STATES = {
+    analysis: { pill: 'Анализ рынка', title: 'Сканирование 40 активов · Срез структуры', text: 'Фокус на точках притяжения ликвидности' },
+    search: { pill: 'Поиск сценария', title: 'Отбор гипотез · 32 сценария в дневнике', text: 'Ики отделяет рабочий сценарий от рыночного шума' },
+    data: { pill: 'Сбор данных', title: 'Журнал движения · учёт в %', text: 'Каждый исход фиксируется в процентах, без мелких сумм' },
+    learn: { pill: 'Обучение', title: 'Разбор закрытых сценариев', text: 'Плюс и минус остаются в дневнике без правок задним числом' },
+    auto: { pill: 'Автономно', title: 'Наблюдение 24/7', text: 'Человек задаёт рамку. Ики держит дисциплину исполнения' },
+    wait: { pill: 'Ожидание', title: 'Нет подтверждённого сценария', text: 'Без подтверждения Ики не открывает новую работу' },
+    symbiosis: { pill: 'Симбиоз', title: 'Человек и Ики. Единый разум.', text: 'Решение о доступе и риске остаётся за человеком' }
+  };
+
+  function bindIkiStates() {
+    const root = document.getElementById('iki-states');
+    if (!root) return;
+    const pill = document.getElementById('mode-pill');
+    const title = document.getElementById('mode-title');
+    const text = document.getElementById('mode-text');
+    root.addEventListener('click', event => {
+      const btn = event.target.closest('[data-state]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-state');
+      const view = IKI_STATES[key] || IKI_STATES.analysis;
+      root.querySelectorAll('[data-state]').forEach(node => {
+        const on = node === btn;
+        node.classList.toggle('is-on', on);
+        node.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (pill) pill.textContent = view.pill;
+      if (title) title.textContent = view.title;
+      if (text) text.textContent = view.text;
+      if (window.TPSingularity) window.TPSingularity.setState(key);
+    });
   }
 
   function bindDepositCalc() {
@@ -680,6 +702,7 @@
     revealOnScroll();
     bindSpotlight();
     bindDepositCalc();
+    bindIkiStates();
     const signalRoot = document.getElementById('signal-root');
     const historyRoot = document.getElementById('history-root');
     const signalLive = document.getElementById('signal-live');
@@ -725,8 +748,7 @@
         bindCalcs(signalRoot, shown);
       }
       if (historyRoot) {
-        historyRoot.innerHTML = historyHtml(signals);
-        animateWhenSeen(historyRoot);
+        historyRoot.innerHTML = '';
       }
       // signal section is rendered by renderAiStatus() from data/signal.json
       paintTelemetry(signals);
